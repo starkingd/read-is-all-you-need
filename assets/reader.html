@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; font-src data:; img-src data:; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Read Is All You Need</title>
+<style>
+/*FONTS*/
+*{box-sizing:border-box}body{margin:0;color:#213931;font:16px/1.65 system-ui,"Microsoft YaHei",sans-serif}button,input,textarea{font:inherit;color:inherit}button,a{cursor:pointer}a{color:#116450;text-decoration:none}a:hover{text-decoration:underline}button{background:white;border:1px solid #d9e3df;border-radius:7px;padding:6px 10px;font-size:14px}button:hover,button.on{background:#165d50;color:white}
+aside{width:310px;height:100dvh;position:fixed;top:0;background:#f4f7f4;border-right:1px solid #d8e2dd;padding:24px 18px;display:flex;flex-direction:column;z-index:3}
+small{color:#60736a;font-size:12px}#role{font-weight:700;font-size:20px;line-height:1.45;margin:7px 0 17px}
+input,textarea{border:1px solid #cbd8d0;padding:9px;border-radius:8px;width:100%;background:white}
+#filters,header,.bar{display:flex;align-items:center;gap:6px;flex-wrap:wrap}#filters{margin:10px 0}#filters button{padding:5px;flex:1;font-size:12px;white-space:nowrap}
+nav{overflow:auto;flex:1}nav a{display:flex;padding:9px 8px;align-items:baseline;gap:8px;border-radius:8px;font-size:14px;overflow-wrap:anywhere}
+nav a.current{background:#dbede4;font-weight:650}nav h3{margin:18px 4px 6px;font-size:14px}aside footer{padding-top:12px}
+.p{background:#e8ebef;font:600 12px/1.5 system-ui;padding:2px 6px;border-radius:5px;color:#435664;white-space:nowrap}
+.p0{background:#ffe4cc;color:#9f4009}.p1{background:#d4ece7;color:#156253}
+main{margin-left:310px}#page{max-width:880px;padding:0 40px 60px;margin:auto}
+header{position:sticky;top:0;background:#fff;border-bottom:1px solid #e0ebe4;padding:13px 0;z-index:1}#pos{margin-right:auto;font-size:13px;color:#547164}
+#context{margin:26px 0;padding:14px 16px;border-radius:10px;background:#f4f8f6;font-size:14px;overflow-wrap:anywhere}
+#context p{margin:6px 0}#context a{text-decoration:underline;text-underline-offset:3px}details{margin-top:8px}summary{cursor:pointer;color:#166154}
+article{overflow-wrap:anywhere;font-size:17px;line-height:1.92}article h1,article h2,article h3{line-height:1.48;margin:1.4em 0 .8em}article>:first-child{margin-top:0}
+article a{text-decoration:underline}article img{max-width:100%;height:auto}
+pre{background:#183730;color:#f5fcf8;overflow:auto;border-radius:10px;padding:16px;font:14px/1.65 monospace}
+:not(pre)>code{background:#edf4ef;color:#164f44;padding:2px 5px;border-radius:4px}table{display:block;overflow:auto;border-collapse:collapse}td,th{border:1px solid #dce5df;padding:7px}.katex-display{overflow:auto;padding:.35em 0}
+#notes{margin-top:36px;padding-top:16px;border-top:1px solid #dce5df}textarea{margin-top:10px;min-height:110px}#menu,#shade{display:none}
+@media(max-width:840px){aside{display:none;width:min(90vw,340px)}body.open aside{display:flex}body.open #shade{position:fixed;inset:0;background:#18373066;display:block;z-index:2}#menu{display:inline}main{margin:0}#page{padding:0 5% 48px}article{font-size:16px}header button{font-size:12px;padding:6px}header{gap:4px}}
+</style>
+<body>
+<div id="shade"></div>
+<aside><small>READ IS ALL YOU NEED</small><div id="role"></div>
+<input id="q" type="search" aria-label="搜索" placeholder="搜索章节、正文或面经">
+<div id="filters"></div><nav></nav><footer><small id="progress"></small> <button id="save">导出笔记</button></footer></aside>
+<main><div id="page">
+<header><button id="menu">目录</button><span id="pos"></span><button id="prev">上一节</button><button id="next">下一节</button><button id="done">已读</button></header>
+<div id="context"></div><article></article>
+<div id="notes"><div class="bar"><b>我的笔记</b><button id="quote">摘录选中文字</button><button id="copy">复制提问</button><small id="state">保存在当前浏览器</small></div>
+<textarea aria-label="我的笔记" placeholder="选中原文后点摘录，写下疑问，再复制到你的 AI 助手。"></textarea></div>
+</div></main>
+<script type="application/json" id="data">/*DATA*/</script>
+<script>
+const $=s=>document.querySelector(s),book=JSON.parse($('#data').textContent),all=book.entries;
+const esc=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const link=(u,t)=>'<a href="'+esc(u)+'" target="_blank" rel="noreferrer noopener">'+esc(t)+' ↗</a>';
+let e,rank=-1,shown=[],selection='';
+const key=x=>'riayn:'+book.role+':'+x.sha256;
+let memory={};
+function get(x){try{return memory[key(x)]??JSON.parse(localStorage.getItem(key(x)))??{}}catch{return memory[key(x)]||{}}}
+function set(o){
+ const v=memory[key(e)]={...get(e),...o};
+ try{localStorage.setItem(key(e),JSON.stringify(v));$('#state').textContent='已保存到当前浏览器'}catch{$('#state').textContent='无法持久保存，请导出笔记'}
+}
+function dl(name,text){
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)
+}
+const tag=p=>'<span class="p p'+p+'">P'+p+'</span>';
+function nav(){
+ const q=$('#q').value.trim().toLowerCase();
+ shown=all.filter(x=>(rank<0||x.priority===rank)&&[x.topic,x.title,x.text,x.src.repo,x.reason,...x.posts.map(p=>p.topic+' '+p.title)].join(' ').toLowerCase().includes(q));
+ $('#filters').innerHTML=['全部','P0 必看','P1 重点','P2 选读'].map((t,i)=>'<button data-i="'+(i-1)+'" class="'+(i-1===rank?'on':'')+'">'+t+'</button>').join('');
+ let group='';
+ $('nav').innerHTML=shown.map(x=>{
+ const heading=group===x.topic?'':'<h3>'+esc(x.topic)+'</h3>';group=x.topic;
+ return heading+'<a href="#'+x.id+'" class="'+(e===x?'current':'')+'">'+tag(x.priority)+'<span>'+(get(x).done?'✓ ':'')+esc(x.title)+'</span></a>'
+ }).join('')||'没有匹配项';
+ $('#progress').textContent='已读 '+all.filter(x=>get(x).done).length+' / '+all.length+' · 当前 '+shown.length+' 节';
+ $('#done').classList.toggle('on',!!get(e).done);$('#done').textContent=get(e).done?'已读 ✓':'标为已读';
+ $('#prev').disabled=shown.indexOf(e)<=0;$('#next').disabled=!shown.length||shown.indexOf(e)===shown.length-1;
+}
+function show(x){
+ document.body.classList.remove('open');e=x;selection='';
+ $('#pos').textContent=(all.indexOf(e)+1)+' / '+all.length;
+ const c=e.src;
+ $('#context').innerHTML=tag(e.priority)+'　'+esc(e.topic)+' · '+esc(e.reason)+'<p>'+link(e.url,c.repo)+'　'+esc(c.credit)+' · '+link(c.licenseUrl,c.license)+'</p>'+
+ '<button id="raw">查看原文件</button> <button id="download">下载原文</button>'+
+ (e.posts.length?'<details open><summary>面经线索 · '+e.posts.length+'</summary>'+e.posts.map(p=>'<p>'+link(p.url,p.title)+'　'+esc(p.topic)+'</p>').join('')+'</details>':'')+
+ (book.gaps.length?'<details><summary>资料缺口</summary>'+book.gaps.map(g=>'<p>'+esc(g)+'</p>').join('')+'</details>':'');
+ $('article').innerHTML=e.html;
+ $('#download').onclick=()=>dl(e.id+'.md',e.text);
+ let raw=false;
+ $('#raw').onclick=()=>{raw=!raw;$('#raw').textContent=raw?'返回排版':'查看原文件';$('article').innerHTML=raw?'<pre>'+esc(e.text)+'</pre>':e.html};
+ $('textarea').value=get(e).note||'';nav();scrollTo(0,0);$('nav .current')?.scrollIntoView({block:'nearest'})
+}
+$('#role').textContent=document.title=book.role;
+$('#menu').onclick=()=>document.body.classList.add('open');
+$('#shade').onclick=()=>document.body.classList.remove('open');
+$('nav').onclick=ev=>{if(ev.target.closest('a'))document.body.classList.remove('open')};
+$('#filters').onclick=ev=>{if(ev.target.dataset.i!=null){rank=+ev.target.dataset.i;nav();if(shown.length&&!shown.includes(e))location.hash=shown[0].id}};
+$('#q').oninput=nav;
+$('#prev').onclick=()=>location.hash=shown[shown.indexOf(e)-1].id;
+$('#next').onclick=()=>location.hash=shown[shown.indexOf(e)+1].id;
+$('#done').onclick=()=>{set({done:!get(e).done});nav()};
+$('textarea').oninput=ev=>set({note:ev.target.value});
+document.addEventListener('selectionchange',()=>{const s=getSelection();if(!s.isCollapsed&&$('article').contains(s.anchorNode)&&$('article').contains(s.focusNode))selection=s.toString()});
+$('#quote').onclick=()=>{if(!selection)return $('#state').textContent='请先选中正文';$('textarea').value+='\n> '+selection+'\n';set({note:$('textarea').value});selection=''};
+$('#copy').onclick=async()=>{const q='请结合这段原文解答我的问题。\n'+e.title+' '+e.url+'\n'+$('textarea').value;try{await navigator.clipboard.writeText(q);$('#state').textContent='已复制'}catch{prompt('复制提问',q)}};
+$('#save').onclick=()=>dl('notes.md',all.filter(x=>get(x).note).map(x=>'## '+x.title+'\n'+x.url+'\n\n'+get(x).note).join('\n\n'));
+window.onhashchange=()=>show(all.find(x=>'#'+x.id===location.hash)||all[0]);window.onhashchange();
+</script></body></html>

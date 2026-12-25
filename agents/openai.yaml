@@ -1,0 +1,4 @@
+interface:
+  display_name: "Read Is All You Need"
+  short_description: "根据岗位 JD 检索开源文档和面经，按优先级生成原文阅读页"
+  default_prompt: "请用 $read-is-all-you-need 根据我提供的岗位 JD，检索开源教材和公开面经，按岗位优先级生成原文阅读页。"

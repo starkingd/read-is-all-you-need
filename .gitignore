@@ -1,0 +1,10 @@
+node_modules/
+.cache/
+out/
+dist/
+*.log
+.env*
+plan*.json
+**/originals/
+*.local.*
+.DS_Store
