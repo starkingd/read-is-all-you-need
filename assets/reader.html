@@ -24,6 +24,10 @@ pre{background:#183730;color:#f5fcf8;overflow:auto;border-radius:10px;padding:16
 :not(pre)>code{background:#edf4ef;color:#164f44;padding:2px 5px;border-radius:4px}table{display:block;overflow:auto;border-collapse:collapse}td,th{border:1px solid #dce5df;padding:7px}.katex-display{overflow:auto;padding:.35em 0}
 #notes{margin-top:36px;padding-top:16px;border-top:1px solid #dce5df}textarea{margin-top:10px;min-height:110px}#menu,#shade{display:none}
 @media(max-width:840px){aside{display:none;width:min(90vw,340px)}body.open aside{display:flex}body.open #shade{position:fixed;inset:0;background:#18373066;display:block;z-index:2}#menu{display:inline}main{margin:0}#page{padding:0 5% 48px}article{font-size:16px}header button{font-size:12px;padding:6px}header{gap:4px}}
+#marks>div,#picked{display:flex;align-items:center;gap:10px;margin:10px 0}
+#marks button:first-child,#quoteText{flex:1;text-align:left;white-space:pre-wrap;overflow-wrap:anywhere;min-width:0}
+#picked[hidden]{display:none}#picked{background:#f2f7f5;padding:10px}
+#quoteText{max-height:120px;overflow:auto}#answer{white-space:pre-wrap;overflow-wrap:anywhere}#question{min-height:78px}
 </style>
 <body>
 <div id="shade"></div>
@@ -34,20 +38,24 @@ pre{background:#183730;color:#f5fcf8;overflow:auto;border-radius:10px;padding:16
 <header><button id="menu">目录</button><span id="pos"></span><button id="prev">上一节</button><button id="next">下一节</button><button id="done">已读</button></header>
 <div id="context"></div><article></article>
 <div id="notes"><div class="bar"><b>我的笔记</b><button id="quote">摘录选中文字</button><button id="copy">复制提问</button><small id="state">保存在当前浏览器</small></div>
-<textarea aria-label="我的笔记" placeholder="选中原文后点摘录，写下疑问，再复制到你的 AI 助手。"></textarea></div>
+<div id="marks"></div>
+<textarea aria-label="我的笔记" placeholder="整节笔记，自动保存"></textarea>
+<div id="picked" hidden><span id="quoteText"></span><button id="clearQuote">取消选段</button></div>
+<div id="answer"></div><textarea id="question" maxlength="2000" aria-label="提问" placeholder="写下问题，可结合选中的原文"></textarea>
+<div class="bar"><small id="keyTip">离线阅读 · 点击复制提问后粘贴到 AI 助手</small><button id="send" aria-keyshortcuts="Shift+Enter" hidden>发送</button></div></div>
 </div></main>
 <script type="application/json" id="data">/*DATA*/</script>
 <script>
 const $=s=>document.querySelector(s),book=JSON.parse($('#data').textContent),all=book.entries;
 const esc=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const link=(u,t)=>'<a href="'+esc(u)+'" target="_blank" rel="noreferrer noopener">'+esc(t)+' ↗</a>';
-let e,rank=-1,shown=[],selection='';
+let e,rank=-1,shown=[];
 const key=x=>'riayn:'+book.role+':'+x.sha256;
 let memory={};
 function get(x){try{return memory[key(x)]??JSON.parse(localStorage.getItem(key(x)))??{}}catch{return memory[key(x)]||{}}}
-function set(o){
- const v=memory[key(e)]={...get(e),...o};
- try{localStorage.setItem(key(e),JSON.stringify(v));$('#state').textContent='已保存到当前浏览器'}catch{$('#state').textContent='无法持久保存，请导出笔记'}
+function set(o,x=e){
+ const v=memory[key(x)]={...get(x),...o};
+ try{localStorage.setItem(key(x),JSON.stringify(v));$('#state').textContent='已保存到当前浏览器'}catch{$('#state').textContent='无法持久保存，请导出笔记'}
 }
 function dl(name,text){
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)
@@ -67,7 +75,7 @@ function nav(){
  $('#prev').disabled=shown.indexOf(e)<=0;$('#next').disabled=!shown.length||shown.indexOf(e)===shown.length-1;
 }
 function show(x){
- document.body.classList.remove('open');e=x;selection='';
+ document.body.classList.remove('open');e=x;
  $('#pos').textContent=(all.indexOf(e)+1)+' / '+all.length;
  const c=e.src;
  $('#context').innerHTML=tag(e.priority)+'　'+esc(e.topic)+' · '+esc(e.reason)+'<p>'+link(e.url,c.repo)+'　'+esc(c.credit)+' · '+link(c.licenseUrl,c.license)+'</p>'+
@@ -77,8 +85,8 @@ function show(x){
  $('article').innerHTML=e.html;
  $('#download').onclick=()=>dl(e.id+'.md',e.text);
  let raw=false;
- $('#raw').onclick=()=>{raw=!raw;$('#raw').textContent=raw?'返回排版':'查看原文件';$('article').innerHTML=raw?'<pre>'+esc(e.text)+'</pre>':e.html};
- $('textarea').value=get(e).note||'';nav();scrollTo(0,0);$('nav .current')?.scrollIntoView({block:'nearest'})
+ $('#raw').onclick=()=>{raw=!raw;rawView=raw;selectQuote(null);$('#raw').textContent=raw?'返回排版':'查看原文件';$('article').innerHTML=raw?'<pre>'+esc(e.text)+'</pre>':e.html};
+ $('textarea').value=get(e).note||'';restore();nav();scrollTo(0,0);$('nav .current')?.scrollIntoView({block:'nearest'})
 }
 $('#role').textContent=document.title=book.role;
 $('#menu').onclick=()=>document.body.classList.add('open');
@@ -90,9 +98,94 @@ $('#prev').onclick=()=>location.hash=shown[shown.indexOf(e)-1].id;
 $('#next').onclick=()=>location.hash=shown[shown.indexOf(e)+1].id;
 $('#done').onclick=()=>{set({done:!get(e).done});nav()};
 $('textarea').oninput=ev=>set({note:ev.target.value});
-document.addEventListener('selectionchange',()=>{const s=getSelection();if(!s.isCollapsed&&$('article').contains(s.anchorNode)&&$('article').contains(s.focusNode))selection=s.toString()});
-$('#quote').onclick=()=>{if(!selection)return $('#state').textContent='请先选中正文';$('textarea').value+='\n> '+selection+'\n';set({note:$('textarea').value});selection=''};
-$('#copy').onclick=async()=>{const q='请结合这段原文解答我的问题。\n'+e.title+' '+e.url+'\n'+$('textarea').value;try{await navigator.clipboard.writeText(q);$('#state').textContent='已复制'}catch{prompt('复制提问',q)}};
-$('#save').onclick=()=>dl('notes.md',all.filter(x=>get(x).note).map(x=>'## '+x.title+'\n'+x.url+'\n\n'+get(x).note).join('\n\n'));
+const localAsk=document.body.hasAttribute('data-local-ask');
+let anchor=null,rawView=false,busy=false;
+const ordered=x=>[...(get(x).marks||[])].sort((a,b)=>a.start-b.start||a.end-b.end);
+const quoteText=m=>'> '+m.text.replaceAll('\n','\n> ');
+function drawMarks(){
+ const list=$('#marks');list.replaceChildren();
+ for(const m of ordered(e)){
+  const row=document.createElement('div'),jump=document.createElement('button'),remove=document.createElement('button');
+  jump.textContent=m.text;jump.title='定位原文';remove.textContent='移除';
+  jump.onclick=()=>{
+   if(rawView)$('#raw').click();
+   const root=$('article');
+   if(root.textContent.slice(m.start,m.end)!==m.text){$('#state').textContent='原文位置已变化，摘录已保留';return}
+   const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),range=document.createRange();
+   let p=0;
+   for(let n=walker.nextNode();n;n=walker.nextNode()){
+    const end=p+n.length;
+    if(p<=m.start&&m.start<end)range.setStart(n,m.start-p);
+    if(p<m.end&&m.end<=end){range.setEnd(n,m.end-p);break}
+    p=end;
+   }
+   getSelection().removeAllRanges();getSelection().addRange(range);
+   window.scrollBy(0,range.getBoundingClientRect().top-innerHeight/3);
+   selectQuote(m);
+  };
+  remove.onclick=()=>{
+   set({marks:ordered(e).filter(v=>v.start!==m.start||v.end!==m.end)});
+   if(anchor?.start===m.start&&anchor?.end===m.end)selectQuote(null);
+   drawMarks()
+  };
+  row.append(jump,remove);list.append(row)
+ }
+}
+function selectQuote(m){
+ anchor=m;$('#picked').hidden=!m;$('#quoteText').textContent=m?.text||'';
+}
+function restore(){
+ rawView=false;selectQuote(null);drawMarks();
+ $('#question').value=get(e).draft||'';
+ $('#answer').textContent=get(e).answer||'';
+ $('#state').textContent='笔记保存在当前浏览器'
+}
+document.addEventListener('selectionchange',()=>{
+ const sel=getSelection(),root=$('article');
+ if(rawView||sel.isCollapsed||!sel.rangeCount||!root.contains(sel.anchorNode)||!root.contains(sel.focusNode))return;
+ const range=sel.getRangeAt(0),before=document.createRange();
+ before.selectNodeContents(root);before.setEnd(range.startContainer,range.startOffset);
+ const s=range.toString(),text=s.trim(),start=before.toString().length+s.indexOf(text);
+ if(text)selectQuote({text,start,end:start+text.length})
+});
+$('#clearQuote').onclick=()=>selectQuote(null);
+$('#quote').onclick=()=>{
+ if(!anchor)return $('#state').textContent='请先选中排版正文';
+ const marks=ordered(e);
+ if(!marks.some(m=>m.start===anchor.start&&m.end===anchor.end)){
+  set({marks:[...marks,anchor]});drawMarks()
+ }
+};
+$('#question').oninput=ev=>set({draft:ev.target.value});
+$('#copy').onclick=async()=>{
+ const q=['请结合原文解答我的问题。',e.title+' '+e.url,anchor?.text||ordered(e).map(quoteText).join('\n'),$('#question').value||get(e).note].filter(Boolean).join('\n\n');
+ try{await navigator.clipboard.writeText(q);$('#state').textContent='已复制'}catch{prompt('复制提问',q)}
+};
+$('#save').onclick=()=>dl('notes.md',all.filter(x=>get(x).note||ordered(x).length||get(x).answer).map(x=>['## '+x.title,x.url,...ordered(x).map(quoteText),get(x).note,get(x).answer].filter(Boolean).join('\n\n')).join('\n\n'));
+if(localAsk){
+ $('#send').hidden=false;$('#keyTip').textContent='Shift + Enter 发送 · Enter 换行。发送时会将问题、选段及附近原文交给本机 Codex。';
+ $('#question').onkeydown=ev=>{
+  if(ev.key!=='Enter'||!ev.shiftKey||ev.ctrlKey||ev.metaKey||ev.altKey||ev.isComposing||ev.keyCode===229)return;
+  ev.preventDefault();if(!ev.repeat)$('#send').click()
+ };
+ $('#send').onclick=async()=>{
+  const question=$('#question').value.trim(),entry=e;
+  if(!question||busy)return;
+  const offset=anchor?.start||0;
+  const text=rawView?e.text:$('article').textContent;
+  const body={question,title:e.title,quote:anchor?.text.slice(0,3000)||'',context:text.slice(Math.max(0,offset-2200),offset+4700)};
+  busy=true;$('#send').disabled=true;$('#send').textContent='回答中…';
+  try{
+   const response=await fetch('/ask',{method:'POST',headers:{'Content-Type':'application/json','X-Reader':'1'},body:JSON.stringify(body)});
+   const result=await response.json();
+   if(!response.ok||!result.answer)throw Error(result.error||'暂时无法回答');
+   const last=get(entry),answer=[last.answer,'问　'+question,'答　'+result.answer].filter(Boolean).join('\n\n');
+   const draft=last.draft?.trim()===question?'':last.draft||'';
+   set({answer,draft},entry);
+   if(entry===e){$('#answer').textContent=answer;$('#question').value=draft}
+  }catch(err){$('#state').textContent=err instanceof TypeError?'无法连接本机服务，请重新启动后重试。':err.message}
+  finally{busy=false;$('#send').disabled=false;$('#send').textContent='发送'}
+ }
+}
 window.onhashchange=()=>show(all.find(x=>'#'+x.id===location.hash)||all[0]);window.onhashchange();
 </script></body></html>
