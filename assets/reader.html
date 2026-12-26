@@ -163,7 +163,7 @@ $('#copy').onclick=async()=>{
 };
 $('#save').onclick=()=>dl('notes.md',all.filter(x=>get(x).note||ordered(x).length||get(x).answer).map(x=>['## '+x.title,x.url,...ordered(x).map(quoteText),get(x).note,get(x).answer].filter(Boolean).join('\n\n')).join('\n\n'));
 if(localAsk){
- $('#send').hidden=false;$('#keyTip').textContent='Shift + Enter 发送 · Enter 换行。发送时会将问题、选段及附近原文交给本机 Codex。';
+ $('#send').hidden=false;$('#keyTip').textContent='Shift + Enter 发送 · Enter 换行。发送时会将问题、选段及附近原文交给所选模型。';
  $('#question').onkeydown=ev=>{
   if(ev.key!=='Enter'||!ev.shiftKey||ev.ctrlKey||ev.metaKey||ev.altKey||ev.isComposing||ev.keyCode===229)return;
   ev.preventDefault();if(!ev.repeat)$('#send').click()
@@ -173,7 +173,7 @@ if(localAsk){
   if(!question||busy)return;
   const offset=anchor?.start||0;
   const text=rawView?e.text:$('article').textContent;
-  const body={question,title:e.title,quote:anchor?.text.slice(0,3000)||'',context:text.slice(Math.max(0,offset-2200),offset+4700)};
+  const body={...window.readerModelChoice,question,title:e.title,quote:anchor?.text.slice(0,3000)||'',context:text.slice(Math.max(0,offset-2200),offset+4700)};
   busy=true;$('#send').disabled=true;$('#send').textContent='回答中…';
   try{
    const response=await fetch('/ask',{method:'POST',headers:{'Content-Type':'application/json','X-Reader':'1'},body:JSON.stringify(body)});
