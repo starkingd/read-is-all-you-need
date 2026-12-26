@@ -1,28 +1,28 @@
-# Read Is All You Need
+<p align="center">
+  <a href="https://starkingd.github.io/read-is-all-you-need/#s3"><img src="docs/images/cover.svg" width="100%" alt="Read Is All You Need · 给一份岗位 JD，生成能查出处的原文读本。点击试读 HTTP 缓存章节。"></a>
+</p>
 
-**给 Codex 一份岗位 JD，得到一本可以离线读、能回查出处的原文读本。**
+<p align="center">
+  <a href="https://starkingd.github.io/read-is-all-you-need/#s3"><strong>在线试读 ↗</strong></a>　·　<a href="#安装">用自己的 JD</a>　·　<a href="docs/guide.md#标注与本机问答">本机问答</a>　·　<a href="CHANGELOG.md">更新记录</a>　·　<a href="README.en.md">English</a>
+</p>
 
-[安装](#安装) · [示例清单](examples/frontend.json) · [Skill 指令](SKILL.md) · [MIT](LICENSE)
+**Read Is All You Need** 是一个面试备考用的 Codex Skill。贴上招聘描述、岗位截图或职位链接，Codex 会查找开源文档和公开面经，按岗位任务选出值得读的章节。你收到的是一本能离线搜索、摘录、回查原文的 HTML 读本。
 
-## 使用
+## 前端面试只剩一晚，HTTP 缓存先读什么？
 
-在启用网页检索的 Codex 中输入 `$read-is-all-you-need`，贴入招聘描述，或附上岗位截图。例如：
+> 岗位要求　优化网页加载，配置 HTTP 缓存，排查上线后静态资源未更新的问题。
 
-> $read-is-all-you-need 前端工程师，负责优化网页加载、配置 HTTP 缓存并排查上线后资源未更新的问题。请结合真实面经，优先选中文开源文档，保留原文。
+[打开这份读本](https://starkingd.github.io/read-is-all-you-need/#s3)，在目录里选 **P0 必看**，4 节就只剩 2 节。先看浏览器[能把旧响应复用多久](https://starkingd.github.io/read-is-all-you-need/#s1)，再看过期后[如何向服务器验证](https://starkingd.github.io/read-is-all-you-need/#s3)。搜索 `ETag` 就能定位到后一节。
 
-一次任务会生成以下内容。
+[![在线试读页，左侧按岗位筛选两节必看内容，右侧展示选章理由、MDN 原文、授权和两条面经线索](docs/images/reader.png)](https://starkingd.github.io/read-is-all-you-need/#s3)
 
-| 文件 | 用途 |
-| --- | --- |
-| `index.html` | 双击阅读。左侧学习路线，右侧完整原文，可筛选优先级、全文搜索、划词摘录、导出笔记和复制问题。 |
-| `originals/` | 每节独立的 UTF-8 Markdown，保留所选范围内的原始字符和换行。 |
-| `sources.json` | 每节的 JD 依据、来源仓库、提交版本、行号、文件摘要、授权、相关面经与资料缺口。 |
+选中一句话，点 **「摘录」**，再从目录导出 Markdown 笔记。点 **「下载离线版」** 可以把整本书带走。试读无需安装、登录或填写密钥。
 
-**分工**　Codex 负责理解 JD、联网寻找开源文档和经验帖、核验来源、判断优先级并编排清单。Node.js 工具按清单下载指定版本的原文并构建静态页面。单独运行 CLI 需要已有清单。离线阅读器无需服务端。需要直接发送问题时，可单独启动本机问答服务。
+样例节选自 [MDN Web Docs contributors《HTTP 缓存》](https://github.com/mdn/translated-content/blob/d33e6cd2d30cdbe922ca3a465ab3ee8d1c2418ac/files/zh-cn/web/http/guides/caching/index.md)，正文遵循 [CC BY-SA 2.5](https://creativecommons.org/licenses/by-sa/2.5/)。两篇面经年代较早，仅展示如何关联考点。优先级表示这份岗位的阅读顺序，不代表面试题频。
 
 ## 安装
 
-需要 Git、Node.js 20+ 和可联网检索的 Codex。将仓库安装到技能目录，重新打开 Codex 会话。
+用自己的 JD 生成读本，需要 **Git、Node.js 20+ 和能联网检索的 Codex**。选择自己的系统，将项目装到 Codex 的技能目录。若自定义了 `CODEX_HOME`，请改用该目录下的 `skills`。
 
 **macOS / Linux**
 
@@ -40,83 +40,37 @@ Set-Location "$HOME\.codex\skills\read-is-all-you-need"
 npm.cmd ci --ignore-scripts
 ```
 
-设置了 `CODEX_HOME` 时，将安装位置改为它下面的 `skills` 目录。
+重新打开 Codex 会话，贴上这段话，把岗位要求换成自己的。
 
-## 跑一个公开示例
-
-```bash
-node scripts/cli.mjs build examples/frontend.json out/demo
-node --test
+```text
+$read-is-all-you-need
+前端工程师，负责优化网页加载、配置 HTTP 缓存并排查上线后资源未更新的问题。
+优先找中文开源文档，结合可核实的面经。保留完整小节，标出先读什么和选章理由。
 ```
 
-打开 `out/demo/index.html`。示例使用 [MDN 中文文档](https://github.com/mdn/translated-content) 的 HTTP 缓存章节，关联牛客的[前端二面复盘](https://www.nowcoder.com/discuss/353159044976287744)和[前端一面复盘](https://www.nowcoder.com/discuss/416982792389636096)。帖子年代较早，仅演示证据关联。
+已经有选章清单，或者只想跑公开示例？可[直接使用命令行构建](docs/guide.md#跑一个公开示例)。命令行负责按清单取原文，理解 JD 和检索资料由 Codex 完成。
 
-| 优先级 | 示例小节 | 岗位依据 |
-| --- | --- | --- |
-| P0 必看 | 基于 age 的缓存策略、验证 | 判断缓存能否复用，排查资源更新 |
-| P1 重点 | Expires 或 max-age | 配置响应头 |
-| P2 选读 | 不使用缓存 | 扩展场景 |
+## 拿到读本后
 
-## 标注与本机问答
+| 想做什么 | 打开哪个文件 |
+| --- | --- |
+| 先读最重要的内容 | 双击 `index.html`，按 P0 必看、P1 重点、P2 选读筛选，或搜索正文和面经。 |
+| 确认原话和上下文 | 在阅读页点「查看原文件」，或打开 `originals/` 里的 Markdown。保留选中小节的标题、子标题和代码块。 |
+| 核对出处与遗漏 | 查阅 [`sources.json` 样例](https://starkingd.github.io/read-is-all-you-need/sources.json)，可见来源仓库、固定提交、起始行、文件校验值、授权和资料缺口。 |
 
-选中排版正文后点击「摘录选中文字」。摘录按照它在原文中的位置排列，点击摘录可定位到原句。导出 Markdown 时先按目录、再按段落位置排序。整节笔记单独保存，不会被排序打乱。
+**想边读边问？** 双击打开的离线版支持「复制提问」。需要直接发送时，在仓库目录运行 `node scripts/serve.mjs "读本目录"`，将引号内的内容换成实际路径。通过本机页面选择 Codex 或厂商 API，按 <kbd>Shift</kbd> + <kbd>Enter</kbd> 发送。[配置模型与密钥](docs/guide.md#标注与本机问答)
 
-直接打开 HTML 可使用「复制提问」。若要在页面发送问题，请使用可信的新版读本启动本机服务。默认使用已登录的 Codex CLI。选择厂商 API 时无需安装 Codex CLI。
+笔记保存在当前浏览器，下载读本不会打包笔记，换设备前请单独导出。本机问答会将问题和相关原文交给所选模型。请勿把私人 JD、简历、笔记或密钥发到公开仓库。
 
-```bash
-node scripts/serve.mjs out/demo
-```
+## 最近更新
 
-打开 http://127.0.0.1:4182/ 。在提问框中按 **Shift + Enter** 发送，单按 **Enter** 换行。中文输入法选词时不发送。笔记框保持普通多行输入。
+- **2026-12-26**　[试读页](https://starkingd.github.io/read-is-all-you-need/#s3) 可以直接筛选、摘录和下载。本机问答新增[九家模型服务与自定义兼容接口](https://github.com/starkingd/read-is-all-you-need/commit/2cbe77fee65195daa085dbf2a9ccb1cf1fc3b802)，等待回答时也能[继续写下一问](https://github.com/starkingd/read-is-all-you-need/commit/0061b66ed61a34a28431ea096994d62d0ab445bb)。
+- **2026-12-25**　[首版开放](https://github.com/starkingd/read-is-all-you-need/commit/44573966f629cae724c4288f03bcf0d058ede3e2)，可以从岗位描述生成带出处的离线读本。
 
-点击提问框上方的 **模型**，选择厂商，核对请求域名和模型 ID，粘贴对应的 API Key，然后点击「使用此模型」。首次发送才会请求模型。预填 ID 可修改，请以账号实际开通的模型为准。方舟可填模型 ID 或接入点 ID，硅基流动需填完整模型名。接口失败时保留草稿，不会自动改用其他厂商。
+[全部更新](CHANGELOG.md) · [反馈选章或阅读问题](https://github.com/starkingd/read-is-all-you-need/issues/new) · [选章清单](examples/frontend.json) · [Skill 指令](SKILL.md) · [使用边界](docs/guide.md#使用边界)
 
-页面输入的密钥只保存在该本机服务进程内。同一服务的其他标签页也能使用该厂商的临时密钥。可在模型面板清除，或按 Ctrl+C 停止服务。浏览器只在当前标签页的会话存储中记住厂商和模型 ID，草稿和回答仍存于本机浏览器。离线版与本机地址的浏览器存储相互独立。
+---
 
-### 可选的服务端配置
+遇到读不懂的机制？把问题交给 [Vibe Learning](https://github.com/starkingd/vibe-learning#快速开始)，试着把一次缓存验证画成分步图解。
 
-启动服务前可以设置下列环境变量。页面输入的临时密钥优先，清除后恢复使用环境变量。
-
-| 厂商与接口文档 | 密钥变量 | 默认模型变量 |
-| --- | --- | --- |
-| [DeepSeek](https://api-docs.deepseek.com/updates/) | `DEEPSEEK_API_KEY` | `DEEPSEEK_MODEL` |
-| [通义千问 · 百炼北京](https://help.aliyun.com/zh/model-studio/compatibility-of-openai-with-dashscope/) | `DASHSCOPE_API_KEY` | `DASHSCOPE_MODEL` |
-| [豆包 · 火山方舟北京](https://docs.volcengine.com/docs/ark/chat-api) | `ARK_API_KEY` | `ARK_MODEL` |
-| [Kimi](https://platform.moonshot.cn/docs/api/chat) | `MOONSHOT_API_KEY` | `MOONSHOT_MODEL` |
-| [智谱 GLM](https://docs.bigmodel.cn/cn/guide/start/quick-start) | `ZHIPU_API_KEY` | `ZHIPU_MODEL` |
-| [硅基流动](https://docs.siliconflow.cn/docs/api/chat-completions-post) | `SILICONFLOW_API_KEY` | `SILICONFLOW_MODEL` |
-| [OpenAI](https://developers.openai.com/api/reference/resources/chat/subresources/completions/methods/create) | `OPENAI_API_KEY` | `OPENAI_MODEL` |
-| [Google Gemini](https://ai.google.dev/gemini-api/docs/openai) | `GEMINI_API_KEY` | `GEMINI_MODEL` |
-| [Anthropic Claude](https://platform.claude.com/docs/en/api/messages/create) | `ANTHROPIC_API_KEY` | `ANTHROPIC_MODEL` |
-| 自定义 OpenAI 兼容服务 | `RIAYN_API_KEY` | `RIAYN_MODEL` |
-
-如需其他厂商、不同区域或本地部署的模型，在服务端设置 `RIAYN_BASE_URL` 后再启动。地址应为 API 根路径，服务自动追加 `/chat/completions`。只接受 HTTPS 或本机回环 HTTP 地址，回环地址可不填密钥。使用独立的自定义密钥，不会把预设厂商的密钥转发给自定义地址。以下 PowerShell 示例连接已运行的本机兼容服务。
-
-```powershell
-$env:RIAYN_BASE_URL = "http://127.0.0.1:11434/v1"
-$env:RIAYN_MODEL = "qwen3:8b"
-node scripts/serve.mjs out/demo
-```
-
-服务只监听本机。发送时会将问题、章节标题、选段及附近正文交给所选模型，可能消耗账户额度。只在可信设备上运行，不要把问答服务暴露到公网，也不要把密钥写入读本、清单或仓库。
-
-## 如何保留原文
-
-工具读取固定提交中的 Markdown。以解析器识别的标题行作为起点，直到下一个同级或更高级标题之前，包含所有子标题与代码块。选择起始行 0 可收录整篇。相互重叠的选区会报错。面经只保留标题、考点和原帖链接。优先级属于学习建议，不代表企业面试题频。
-
-可以手动检查候选文档。
-
-```bash
-node scripts/cli.mjs search "mdn translated-content in:name"
-node scripts/cli.mjs tree mdn/translated-content /http/guides/caching/
-node scripts/cli.mjs outline mdn/translated-content d33e6cd2d30cdbe922ca3a465ab3ee8d1c2418ac files/zh-cn/web/http/guides/caching/index.md
-```
-
-## 使用边界
-
-- 构建器支持 GitHub 公开仓库的 UTF-8 Markdown。MDX、站点模板、跨文件脚注和自定义宏可能保留源码形式。相对路径的常见插图会内嵌，外部图片需回原站查看。构建后检查 warnings。
-- GitHub 匿名接口会限流。Skill 可改用宿主的网页搜索查找资料，下载仍需能访问 GitHub。登录受限的面经平台可能没有可核实的结果。
-- 笔记保存在当前浏览器，换设备前请导出。问答模式需主动启动并发送，离线文件只提供复制提问。
-- [MIT](LICENSE) 适用于本项目的代码。原文、示例、字体和图片保留各自许可，分发读本前请检查上游授权。
-
-欢迎通过 Issue 提供可公开的复现步骤。请移除私人 JD、简历、笔记和带有访问参数的链接。
+项目代码采用 [MIT 许可](LICENSE)。原文、图片与代码示例保留各自的上游许可。
