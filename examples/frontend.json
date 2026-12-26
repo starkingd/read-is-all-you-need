@@ -6,7 +6,7 @@
       "rev": "d33e6cd2d30cdbe922ca3a465ab3ee8d1c2418ac",
       "path": "files/zh-cn/web/http/guides/caching/index.md",
       "credit": "MDN Web Docs contributors",
-      "license": "CC BY-SA 2.5 · code examples see upstream",
+      "license": "CC BY-SA 2.5（代码另见许可）",
       "licenseUrl": "https://github.com/mdn/translated-content/blob/d33e6cd2d30cdbe922ca3a465ab3ee8d1c2418ac/LICENSE.md"
     }
   },
@@ -29,7 +29,7 @@
       "expected": "基于 age 的缓存策略",
       "priority": 0,
       "topic": "缓存策略",
-      "reason": "JD 要求优化页面加载，面经涉及缓存命中。",
+      "reason": "优化首屏加载前，先判断浏览器还能直接复用这份响应多久。",
       "posts": [
         "one"
       ]
@@ -40,7 +40,7 @@
       "expected": "Expires 或 max-age",
       "priority": 1,
       "topic": "缓存策略",
-      "reason": "响应头配置和兼容性。",
+      "reason": "配置静态资源的有效期时，两个响应头同时出现该听谁的？",
       "posts": [
         "one"
       ]
@@ -51,7 +51,7 @@
       "expected": "验证",
       "priority": 0,
       "topic": "条件请求",
-      "reason": "JD 要求排查资源更新问题，两篇面经都涉及重新验证。",
+      "reason": "上线后仍是旧文件？先确认浏览器有没有发出条件请求。",
       "posts": [
         "one",
         "two"
@@ -63,7 +63,7 @@
       "expected": "不使用缓存",
       "priority": 2,
       "topic": "条件请求",
-      "reason": "补充敏感响应的缓存控制。",
+      "reason": "处理敏感响应时，区分每次验证和不允许存储。",
       "posts": []
     }
   ],
