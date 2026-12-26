@@ -86,6 +86,6 @@ node scripts/cli.mjs outline mdn/translated-content d33e6cd2d30cdbe922ca3a465ab3
 
 ## 复现在线试读页
 
-用 `node docs/demo/build.mjs` 从[公开清单](../examples/frontend.json)构建。脚本用同一个构建器生成读本，再给网页样例加入岗位说明、移动端目录和快捷摘录按钮。生成目录 `out/pages/` 包含在线版 `index.html`、可单独保存的原版 `reader.html`、来源清单 `sources.json` 和 `.nojekyll`。读者的笔记不会写入这些文件。
+用 `node docs/demo/build.mjs` 从[公开清单](../examples/frontend.json)构建。脚本用同一个构建器生成读本，再给网页样例加入岗位说明、移动端目录和快捷摘录按钮。生成目录 `out/pages/` 包含在线版 `index.html`、可单独保存的原版 `reader.html`、来源清单 `sources.json`、分享预览图 `social.png` 和 `.nojekyll`。读者的笔记不会写入这些文件。
 
 样例节选 [MDN Web Docs contributors《HTTP 缓存》](https://github.com/mdn/translated-content/blob/d33e6cd2d30cdbe922ca3a465ab3ee8d1c2418ac/files/zh-cn/web/http/guides/caching/index.md)，正文按 [CC BY-SA 2.5](https://creativecommons.org/licenses/by-sa/2.5/) 许可排版，代码示例遵循[上游许可](https://github.com/mdn/translated-content/blob/d33e6cd2d30cdbe922ca3a465ab3ee8d1c2418ac/LICENSE.md)。在线版将 TTL 术语宏展示为文字，查看原文件与下载原文保留宏本身。
