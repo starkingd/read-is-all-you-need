@@ -134,10 +134,15 @@ function drawMarks(){
 function selectQuote(m){
  anchor=m;$('#picked').hidden=!m;$('#quoteText').textContent=m?.text||'';
 }
+function drawConversation(){
+ const {answer,failedQuestion}=get(e);
+ const status=busy?.entry===e?'问　'+busy.question+'\n\n回答中…':failedQuestion?'未发送成功的问题　'+failedQuestion:'';
+ $('#answer').textContent=[answer,status].filter(Boolean).join('\n\n');
+}
 function restore(){
  rawView=false;selectQuote(null);drawMarks();
  $('#question').value=get(e).draft||'';
- $('#answer').textContent=get(e).answer||'';
+ drawConversation();
  $('#state').textContent='笔记保存在当前浏览器'
 }
 document.addEventListener('selectionchange',()=>{
@@ -169,22 +174,31 @@ if(localAsk){
   ev.preventDefault();if(!ev.repeat)$('#send').click()
  };
  $('#send').onclick=async()=>{
-  const question=$('#question').value.trim(),entry=e;
+  const input=$('#question'),raw=input.value,question=raw.trim(),entry=e;
   if(!question||busy)return;
   const offset=anchor?.start||0;
   const text=rawView?e.text:$('article').textContent;
   const body={...window.readerModelChoice,question,title:e.title,quote:anchor?.text.slice(0,3000)||'',context:text.slice(Math.max(0,offset-2200),offset+4700)};
-  busy=true;$('#send').disabled=true;$('#send').textContent='回答中…';
+  busy={entry,question};
+  input.value='';set({draft:'',failedQuestion:''},entry);drawConversation();
+  $('#send').disabled=true;$('#send').textContent='回答中…';
   try{
    const response=await fetch('/ask',{method:'POST',headers:{'Content-Type':'application/json','X-Reader':'1'},body:JSON.stringify(body)});
    const result=await response.json();
    if(!response.ok||!result.answer)throw Error(result.error||'暂时无法回答');
    const last=get(entry),answer=[last.answer,'问　'+question,'答　'+result.answer].filter(Boolean).join('\n\n');
-   const draft=last.draft?.trim()===question?'':last.draft||'';
-   set({answer,draft},entry);
-   if(entry===e){$('#answer').textContent=answer;$('#question').value=draft}
-  }catch(err){$('#state').textContent=err instanceof TypeError?'无法连接本机服务，请重新启动后重试。':err.message}
-  finally{busy=false;$('#send').disabled=false;$('#send').textContent='发送'}
+   set({answer},entry);
+  }catch(err){
+   if(get(entry).draft)set({failedQuestion:question},entry);
+   else{
+    set({draft:raw},entry);
+    if(entry===e)input.value=raw;
+   }
+   $('#state').textContent=err instanceof TypeError?'无法连接本机服务，请重新启动后重试。':err.message;
+  }finally{
+   busy=false;$('#send').disabled=false;$('#send').textContent='发送';
+   if(entry===e)drawConversation();
+  }
  }
 }
 window.onhashchange=()=>show(all.find(x=>'#'+x.id===location.hash)||all[0]);window.onhashchange();
