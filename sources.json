@@ -1,0 +1,110 @@
+{
+  "role": "前端开发 · HTTP 缓存",
+  "entries": [
+    {
+      "title": "基于 age 的缓存策略",
+      "topic": "缓存策略",
+      "priority": 0,
+      "reason": "优化首屏加载前，先判断浏览器还能直接复用这份响应多久。",
+      "posts": [
+        {
+          "title": "字节跳动前端面经（二面）",
+          "url": "https://www.nowcoder.com/discuss/353159044976287744",
+          "topic": "缓存命中和重新验证的适用场景"
+        }
+      ],
+      "src": {
+        "repo": "mdn/translated-content",
+        "rev": "d33e6cd2d30cdbe922ca3a465ab3ee8d1c2418ac",
+        "path": "files/zh-cn/web/http/guides/caching/index.md",
+        "credit": "MDN Web Docs contributors",
+        "license": "CC BY-SA 2.5（代码另见许可）",
+        "licenseUrl": "https://github.com/mdn/translated-content/blob/d33e6cd2d30cdbe922ca3a465ab3ee8d1c2418ac/LICENSE.md"
+      },
+      "url": "https://github.com/mdn/translated-content/blob/d33e6cd2d30cdbe922ca3a465ab3ee8d1c2418ac/files/zh-cn/web/http/guides/caching/index.md#L95",
+      "line": 95,
+      "sha256": "290a45ac65c866683aa2c13ea9601e0d565a793753cf85ae885426b51419e045",
+      "fileSha256": "489aa343700a725eea2e1ac907e809f95dc0272174180ea7ba7202defadfcbcc",
+      "id": "s1"
+    },
+    {
+      "title": "Expires 或 max-age",
+      "topic": "缓存策略",
+      "priority": 1,
+      "reason": "配置静态资源的有效期时，两个响应头同时出现该听谁的？",
+      "posts": [
+        {
+          "title": "字节跳动前端面经（二面）",
+          "url": "https://www.nowcoder.com/discuss/353159044976287744",
+          "topic": "缓存命中和重新验证的适用场景"
+        }
+      ],
+      "src": {
+        "repo": "mdn/translated-content",
+        "rev": "d33e6cd2d30cdbe922ca3a465ab3ee8d1c2418ac",
+        "path": "files/zh-cn/web/http/guides/caching/index.md",
+        "credit": "MDN Web Docs contributors",
+        "license": "CC BY-SA 2.5（代码另见许可）",
+        "licenseUrl": "https://github.com/mdn/translated-content/blob/d33e6cd2d30cdbe922ca3a465ab3ee8d1c2418ac/LICENSE.md"
+      },
+      "url": "https://github.com/mdn/translated-content/blob/d33e6cd2d30cdbe922ca3a465ab3ee8d1c2418ac/files/zh-cn/web/http/guides/caching/index.md#L139",
+      "line": 139,
+      "sha256": "ce6f4d95b6535cfe161ea158c0f64638a8c791efe8ab7baa2602dc38a732aee0",
+      "fileSha256": "489aa343700a725eea2e1ac907e809f95dc0272174180ea7ba7202defadfcbcc",
+      "id": "s2"
+    },
+    {
+      "title": "验证",
+      "topic": "条件请求",
+      "priority": 0,
+      "reason": "上线后仍是旧文件？先确认浏览器有没有发出条件请求。",
+      "posts": [
+        {
+          "title": "字节跳动前端面经（二面）",
+          "url": "https://www.nowcoder.com/discuss/353159044976287744",
+          "topic": "缓存命中和重新验证的适用场景"
+        },
+        {
+          "title": "2022面经（字节跳动前端一面凉经）",
+          "url": "https://www.nowcoder.com/discuss/416982792389636096",
+          "topic": "强缓存与协商缓存的判断依据"
+        }
+      ],
+      "src": {
+        "repo": "mdn/translated-content",
+        "rev": "d33e6cd2d30cdbe922ca3a465ab3ee8d1c2418ac",
+        "path": "files/zh-cn/web/http/guides/caching/index.md",
+        "credit": "MDN Web Docs contributors",
+        "license": "CC BY-SA 2.5（代码另见许可）",
+        "licenseUrl": "https://github.com/mdn/translated-content/blob/d33e6cd2d30cdbe922ca3a465ab3ee8d1c2418ac/LICENSE.md"
+      },
+      "url": "https://github.com/mdn/translated-content/blob/d33e6cd2d30cdbe922ca3a465ab3ee8d1c2418ac/files/zh-cn/web/http/guides/caching/index.md#L184",
+      "line": 184,
+      "sha256": "9c6ccdc7f55d2be1d245487e7a578fe547b48b8000b159f7a4f96faa6cf2991a",
+      "fileSha256": "489aa343700a725eea2e1ac907e809f95dc0272174180ea7ba7202defadfcbcc",
+      "id": "s3"
+    },
+    {
+      "title": "不使用缓存",
+      "topic": "条件请求",
+      "priority": 2,
+      "reason": "处理敏感响应时，区分每次验证和不允许存储。",
+      "posts": [],
+      "src": {
+        "repo": "mdn/translated-content",
+        "rev": "d33e6cd2d30cdbe922ca3a465ab3ee8d1c2418ac",
+        "path": "files/zh-cn/web/http/guides/caching/index.md",
+        "credit": "MDN Web Docs contributors",
+        "license": "CC BY-SA 2.5（代码另见许可）",
+        "licenseUrl": "https://github.com/mdn/translated-content/blob/d33e6cd2d30cdbe922ca3a465ab3ee8d1c2418ac/LICENSE.md"
+      },
+      "url": "https://github.com/mdn/translated-content/blob/d33e6cd2d30cdbe922ca3a465ab3ee8d1c2418ac/files/zh-cn/web/http/guides/caching/index.md#L298",
+      "line": 298,
+      "sha256": "9fd3a1b156a06b55c9737ee0934c1342d597c0ba4008bd95f18adce29b8c7bf4",
+      "fileSha256": "489aa343700a725eea2e1ac907e809f95dc0272174180ea7ba7202defadfcbcc",
+      "id": "s4"
+    }
+  ],
+  "warnings": [],
+  "gaps": []
+}

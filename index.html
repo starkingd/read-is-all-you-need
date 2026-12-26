@@ -1,0 +1,399 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; font-src data:; img-src data:; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 36 36%22%3E%3Cpath fill=%22%2317715b%22 d=%22M1 5Q10 4 18 10Q27 4 35 5V31L18 35L1 31Z%22/%3E%3Cpath fill=%22%23f1984c%22 d=%22M23 8L29 6V22L26 18L23 22Z%22/%3E%3C/svg%3E"><meta name="description" content="从前端开发岗位出发，筛选 HTTP 缓存原文，查看面经线索，摘录并导出笔记。"><title>Read Is All You Need</title>
+<style>
+
+*{box-sizing:border-box}body{margin:0;color:#213931;font:16px/1.65 system-ui,"Microsoft YaHei",sans-serif}button,input,textarea{font:inherit;color:inherit}button,a{cursor:pointer}a{color:#116450;text-decoration:none}a:hover{text-decoration:underline}button{background:white;border:1px solid #d9e3df;border-radius:7px;padding:6px 10px;font-size:14px}button:hover,button.on{background:#165d50;color:white}
+aside{width:310px;height:100dvh;position:fixed;top:0;background:#f4f7f4;border-right:1px solid #d8e2dd;padding:24px 18px;display:flex;flex-direction:column;z-index:3}
+small{color:#60736a;font-size:12px}#role{font-weight:700;font-size:20px;line-height:1.45;margin:7px 0 17px}
+input,textarea{border:1px solid #cbd8d0;padding:9px;border-radius:8px;width:100%;background:white}
+#filters,header,.bar{display:flex;align-items:center;gap:6px;flex-wrap:wrap}#filters{margin:10px 0}#filters button{padding:5px;flex:1;font-size:12px;white-space:nowrap}
+nav{overflow:auto;flex:1}nav a{display:flex;padding:9px 8px;align-items:baseline;gap:8px;border-radius:8px;font-size:14px;overflow-wrap:anywhere}
+nav a.current{background:#dbede4;font-weight:650}nav h3{margin:18px 4px 6px;font-size:14px}aside footer{padding-top:12px}
+.p{background:#e8ebef;font:600 12px/1.5 system-ui;padding:2px 6px;border-radius:5px;color:#435664;white-space:nowrap}
+.p0{background:#ffe4cc;color:#9f4009}.p1{background:#d4ece7;color:#156253}
+main{margin-left:310px}#page{max-width:880px;padding:0 40px 60px;margin:auto}
+header{position:sticky;top:0;background:#fff;border-bottom:1px solid #e0ebe4;padding:13px 0;z-index:1}#pos{margin-right:auto;font-size:13px;color:#547164}
+#context{margin:26px 0;padding:14px 16px;border-radius:10px;background:#f4f8f6;font-size:14px;overflow-wrap:anywhere}
+#context p{margin:6px 0}#context a{text-decoration:underline;text-underline-offset:3px}details{margin-top:8px}summary{cursor:pointer;color:#166154}
+article{overflow-wrap:anywhere;font-size:17px;line-height:1.92}article h1,article h2,article h3{line-height:1.48;margin:1.4em 0 .8em}article>:first-child{margin-top:0}
+article a{text-decoration:underline}article img{max-width:100%;height:auto}
+pre{background:#183730;color:#f5fcf8;overflow:auto;border-radius:10px;padding:16px;font:14px/1.65 monospace}
+:not(pre)>code{background:#edf4ef;color:#164f44;padding:2px 5px;border-radius:4px}table{display:block;overflow:auto;border-collapse:collapse}td,th{border:1px solid #dce5df;padding:7px}.katex-display{overflow:auto;padding:.35em 0}
+#notes{margin-top:36px;padding-top:16px;border-top:1px solid #dce5df}textarea{margin-top:10px;min-height:110px}#menu,#shade{display:none}
+@media(max-width:840px){aside{display:none;width:min(90vw,340px)}body.open aside{display:flex}body.open #shade{position:fixed;inset:0;background:#18373066;display:block;z-index:2}#menu{display:inline}main{margin:0}#page{padding:0 5% 48px}article{font-size:16px}header button{font-size:12px;padding:6px}header{gap:4px}}
+#marks>div,#picked{display:flex;align-items:center;gap:10px;margin:10px 0}
+#marks button:first-child,#quoteText{flex:1;text-align:left;white-space:pre-wrap;overflow-wrap:anywhere;min-width:0}
+#picked[hidden]{display:none}#picked{background:#f2f7f5;padding:10px}
+#quoteText{max-height:120px;overflow:auto}#answer{white-space:pre-wrap;overflow-wrap:anywhere}#question{min-height:78px}
+
+/* 只用于公开样例。下载的 reader.html 保留构建器的默认样式。 */
+:root {
+  --bar: 68px; --side: clamp(320px, 27vw, 384px);
+  --ink: #173c32; --muted: #546e64; --brand: #10604f; --rule: #d8e2dc;
+  --paper: #fffefa; --leaf: #f2f6ef; --soft: #e0eee4;
+  scroll-padding-top: calc(var(--bar) + 78px);
+}
+body { color: var(--ink); background: var(--paper); line-height: 1.65; padding-top: var(--bar) }
+::selection { background: #ffe2ac; color: #182720 }
+a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px solid #b76129; outline-offset: 2px }
+.sample-bar, .wordmark, .book-label { display: flex; align-items: center }
+.sample-bar { position: fixed; inset: 0 0 auto; height: var(--bar); z-index: 4; padding: 0 clamp(18px,2.2vw,40px); border-bottom: 1px solid var(--rule); background: var(--paper); gap: 22px }
+.wordmark { gap: 11px; margin-right: auto; font: 700 23px Georgia,serif; color: var(--ink); letter-spacing: -.75px }
+.wordmark svg { width: 35px; height: 34px }
+.sample-bar a { white-space: nowrap }
+.make, .offline { font-size: 14px; font-weight: 600 }
+.make { background: var(--brand); color: #fff; padding: 7px 15px; border-radius: 7px }
+.make:hover { background: #184439 }
+.sample-bar a:hover { text-decoration: none }
+.offline:hover { text-decoration: underline; text-underline-offset: 4px }
+button { border-color: var(--rule); background: transparent; line-height: 1.4; min-height: 35px; font-size: 14px }
+button:disabled { opacity: .5; cursor: default; pointer-events: none }
+aside { width: var(--side); top: var(--bar); height: calc(100dvh - var(--bar)); background: var(--leaf); padding: clamp(18px,2vw,32px); overflow: auto }
+.book-label { font-size: 13px; font-weight: 650; letter-spacing: .12em; color: var(--brand); gap: 8px }
+.book-label::before { content: ""; width: 4px; height: 13px; background: #e9893b; border-radius: 2px }
+#hideMenu { display: none; margin-left: auto; padding: 1px 10px; font-size: 22px }
+#role { font-size: clamp(19px,1.6vw,24px); letter-spacing: -.025em; margin: 6px 0 }
+.jd { font-size: 14px; color: var(--muted); margin: 2px 0 20px; line-height: 1.7 }
+#q { flex: 0 0 auto; font-size: 15px; padding: 9px 12px; background: #ffffffc9 }
+#filters { gap: 4px; margin: 10px 0 8px }
+#filters button { border-radius: 7px; font-size: 13px; min-height: 34px }
+nav { min-height: 130px }
+nav h3 { font-weight: 600; color: var(--muted); margin: 20px 0 6px 6px; font-size: 13px }
+nav a { color: var(--ink); padding: 10px 8px; font-size: 15px; line-height: 1.55 }
+nav a:hover { text-decoration: none; background: #e6eee7 }
+nav a.current { color: #075646; background: #d5e9dc }
+.p { font: 700 12px/1.4 ui-monospace,Consolas,monospace; padding: 3px 6px }
+.p0 { color: #994405; background: #ffdfbc }
+.p1 { color: #095849; background: #cde8e0 }
+aside footer { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; justify-content: space-between; border-top: 1px solid var(--rule); padding-top: 16px }
+small, #pos { color: var(--muted) }
+#save { color: var(--brand); border-color: #adc7b8; font-size: 13px; font-weight: 600 }
+#save:hover { color: white }
+main { margin-left: var(--side) }
+#page { max-width: 914px; padding: 0 clamp(24px,4.5vw,66px) 42px }
+header { top: var(--bar); background: var(--paper); padding: 14px 0; border-color: var(--rule) }
+#pos { font: 600 14px ui-monospace,Consolas,monospace }
+#notesLink { color: var(--brand); border-color: transparent }
+#notesLink:hover { color: white }
+#quickQuote { color: #69310a; background: #ffe1ad; border-color: #e5b873; font-weight: 650 }
+#quickQuote:hover { color: #381500; background: #ffd490 }
+#picked { overflow-wrap: anywhere }
+#notes { scroll-margin-top: 2px }
+#context { border: 1px solid var(--rule); border-left: 4px solid #318165; background: #f3f7f1; padding: 16px 20px; margin: 24px 0 26px; line-height: 1.8; font-size: 15px }
+#context .p { vertical-align: 1px }
+#context p { margin: 6px 0; color: var(--muted); font-size: 13px }
+#context a { text-decoration-color: #80aa96; text-underline-offset: 3px }
+#context button { margin: 4px 1px 2px 0; min-height: 31px; padding: 5px 11px; font-size: 13px; border-color: #bfd4c7 }
+#context details { margin-top: 12px; border-top: 1px solid var(--rule); padding-top: 10px }
+#context summary { font-size: 14px; font-weight: 650 }
+#context details p:last-child { margin-bottom: 0 }
+article { line-height: 1.96; font-size: clamp(16px,1.45vw,18px); color: #233b34 }
+article h2,article h3 { color: #163b2e; letter-spacing: -.02em }
+article h2 { font: bold clamp(25px,2.5vw,34px)/1.4 Georgia,"Noto Serif SC","SimSun",serif; margin-bottom: 14px }
+article h3 { font-size: 1.2em; margin-top: 1.2em }
+pre { white-space: pre; font: 14px/1.72 ui-monospace,Consolas,monospace; padding: 18px 22px }
+:not(pre)>code { font-family: ui-monospace,Consolas,monospace; font-size: .94em; background: #e7efe8 }
+.credits { font-size: 13px; color: var(--muted); border-top: 1px solid var(--rule); padding-top: 12px; margin-top: 30px }
+.credits a { text-decoration: underline; text-underline-offset: 3px }
+#notes,header,aside,nav { scrollbar-width: thin }
+@media(max-width: 840px) {
+  :root { --bar: 57px; --side: min(90vw,345px) }
+  .sample-bar { padding: 0 4%; gap: 13px }
+  .wordmark { font-size: 19px; gap: 7px }
+  .wordmark svg { width: 29px; height: 29px }
+  .make, .offline { font-size: 13px }
+  .make { padding: 6px 10px }
+  body.open #shade { z-index: 5 }
+  aside { z-index: 6; top: 0; height: 100dvh; padding: 18px 20px }
+  #hideMenu { display: inline-block }
+  main { margin-left: 0 }
+  #page { padding: 0 5% 36px }
+  header { gap: 5px; padding: 10px 0 }
+  #pos { font-size: 12px }
+  header button { padding: 6px 8px; font-size: 13px; min-height: 37px }
+  #context { margin: 16px 0 20px; padding: 12px 14px; font-size: 14px }
+  #context p { line-height: 1.72 }
+  article { line-height: 1.83 }
+}
+@media(max-width: 540px) {
+  .sample-bar { gap: 10px }
+  .wordmark { font-size: 17px; letter-spacing: -.6px; gap: 5px }
+  .wordmark svg { width: 25px; height: 25px }
+  .offline span,.make span { display: none }
+  #pos { display: none }
+  #notesLink, #quickQuote { margin-right: auto }
+  header { gap: 3px }
+  header button { padding: 6px 7px; font-size: 12px }
+  #context p { font-size: 12px }
+}
+@media(max-width: 355px) {
+  .wordmark { font-size: 16px }
+  .wordmark svg { display: none }
+  .make { padding: 6px 5px; font-size: 12px }
+  header button { padding: 6px 5px }
+}
+
+</style>
+<body>
+<div class="sample-bar">
+  <a class="wordmark" href="https://github.com/starkingd/read-is-all-you-need" aria-label="Read Is All You Need 的 GitHub 仓库">
+    <svg viewBox="0 0 38 36" fill="none" aria-hidden="true">
+      <path d="M2 6Q10 4 19 10Q27 4 36 6V31Q28 29 19 34Q10 29 2 31Z" fill="#19715b"/>
+      <path d="M6 2Q13 2 19 7Q25 2 32 2V26Q25 26 19 30Q13 26 6 26Z" fill="#fffbed" stroke="#14604f" stroke-width="1.7" stroke-linejoin="round"/>
+      <path d="M19 7V30" stroke="#14604f" stroke-width="1.7"/>
+      <path d="M23 4L29 2V18L26 15L23 19Z" fill="#f1984c"/>
+    </svg>
+    Read Is All You Need
+  </a>
+  <a class="offline" href="./reader.html" download="HTTP-cache.html" title="下载不含个人笔记的独立 HTML 读本"><span>下载</span>离线版 ↓</a>
+  <a class="make" href="https://github.com/starkingd/read-is-all-you-need#安装"><span>用我的 JD </span>开始 ↗</a>
+</div>
+
+<div id="shade"></div>
+<aside aria-label="章节目录"><div class="book-label">岗位示例<button id="hideMenu" aria-label="关闭目录">×</button></div><div id="role"></div><p class="jd">优化网页加载，配置 HTTP 缓存，排查上线后静态资源未更新的问题。</p>
+<input id="q" type="search" aria-label="搜索" placeholder="搜索章节、正文或面经">
+<div id="filters"></div><nav></nav><footer><small id="progress"></small> <button id="save">导出笔记</button></footer></aside>
+<main><div id="page">
+<header><button id="menu">目录</button><span id="pos"></span><button id="notesLink">笔记</button><button id="prev">上一节</button><button id="next">下一节</button><button id="done">已读</button></header>
+<div id="context"></div><article></article>
+<div id="notes"><div class="bar"><b>我的笔记</b><button id="quote">摘录选中文字</button><button id="copy">复制提问</button><small id="state">保存在当前浏览器</small></div>
+<div id="marks"></div>
+<textarea aria-label="我的笔记" placeholder="整节笔记，自动保存"></textarea>
+<div id="picked" hidden><span id="quoteText"></span><button id="clearQuote">取消选段</button></div>
+<div id="answer"></div><textarea id="question" maxlength="2000" aria-label="提问" placeholder="写下问题，可结合选中的原文"></textarea>
+<div class="bar"><small id="keyTip">离线阅读 · 点击复制提问后粘贴到 AI 助手</small><button id="send" aria-keyshortcuts="Shift+Enter" hidden>发送</button></div></div>
+</div></main>
+<script type="application/json" id="data">{"role":"前端开发 · HTTP 缓存","entries":[{"title":"基于 age 的缓存策略","topic":"缓存策略","priority":0,"reason":"优化首屏加载前，先判断浏览器还能直接复用这份响应多久。","posts":[{"title":"字节跳动前端面经（二面）","url":"https://www.nowcoder.com/discuss/353159044976287744","topic":"缓存命中和重新验证的适用场景"}],"src":{"repo":"mdn/translated-content","rev":"d33e6cd2d30cdbe922ca3a465ab3ee8d1c2418ac","path":"files/zh-cn/web/http/guides/caching/index.md","credit":"MDN Web Docs contributors","license":"CC BY-SA 2.5（代码另见许可）","licenseUrl":"https://github.com/mdn/translated-content/blob/d33e6cd2d30cdbe922ca3a465ab3ee8d1c2418ac/LICENSE.md"},"url":"https://github.com/mdn/translated-content/blob/d33e6cd2d30cdbe922ca3a465ab3ee8d1c2418ac/files/zh-cn/web/http/guides/caching/index.md#L95","line":95,"html":"\u003ch2>基于 age 的缓存策略\u003c/h2>\n\u003cp>存储的 HTTP 响应有两种状态：\u003cstrong>新鲜\u003c/strong>和\u003cstrong>过期\u003c/strong>。\u003cem>新鲜\u003c/em>状态通常表示该响应仍然有效且可以重复使用，而\u003cem>过期\u003c/em>状态则意味着缓存的响应已经过期。\u003c/p>\n\u003cp>判断响应是“新鲜”还是“过期”的标准是\u003cstrong>存活时间\u003c/strong>。在 HTTP 中，存活时间是指响应生成以来经过的时间。这类似于其他缓存机制中的 {{Glossary(\"TTL\")}}。\u003c/p>\n\u003cp>以下是一个响应示例（604800 秒相当于一周）：\u003c/p>\n\u003cpre>\u003ccode class=\"language-http\">HTTP/1.1 200 OK\nContent-Type: text/html\nContent-Length: 1024\nDate: Tue, 22 Feb 2022 22:22:22 GMT\nCache-Control: max-age=604800\n\n&lt;!doctype html&gt;\n…\n\u003c/code>\u003c/pre>\n\u003cp>存储示例响应的缓存会计算响应生成后经过的时间，并将结果用作响应的\u003cem>存活时间\u003c/em>。\u003c/p>\n\u003cp>对于该示例的响应，\u003ccode>max-age\u003c/code> 的含义如下：\u003c/p>\n\u003cul>\n\u003cli>如果响应的存活时间\u003cem>小于\u003c/em>一周，则响应为\u003cem>新鲜的\u003c/em>。\u003c/li>\n\u003cli>如果响应的存活时间\u003cem>超过\u003c/em>一周，则响应为\u003cem>过期的\u003c/em>。\u003c/li>\n\u003c/ul>\n\u003cp>只要存储的响应保持新鲜，它将用于兑现客户端请求。\u003c/p>\n\u003cp>当响应存储在共享缓存中时，可以向客户端告知该响应的存活时间。继续上面的示例，如果共享缓存将响应存储了一天，那么对于后续的客户端请求，共享缓存会返回以下响应。\u003c/p>\n\u003cpre>\u003ccode class=\"language-http\">HTTP/1.1 200 OK\nContent-Type: text/html\nContent-Length: 1024\nDate: Tue, 22 Feb 2022 22:22:22 GMT\nCache-Control: max-age=604800\nAge: 86400\n\n&lt;!doctype html&gt;\n…\n\u003c/code>\u003c/pre>\n\u003cp>收到该响应的客户端会发现它在剩余的 518400 秒内是有效的，这是响应的 \u003ccode>max-age\u003c/code> 和 \u003ccode>Age\u003c/code> 之间的差异。\u003c/p>\n","text":"## 基于 age 的缓存策略\n\n存储的 HTTP 响应有两种状态：**新鲜**和**过期**。*新鲜*状态通常表示该响应仍然有效且可以重复使用，而*过期*状态则意味着缓存的响应已经过期。\n\n判断响应是“新鲜”还是“过期”的标准是**存活时间**。在 HTTP 中，存活时间是指响应生成以来经过的时间。这类似于其他缓存机制中的 {{Glossary(\"TTL\")}}。\n\n以下是一个响应示例（604800 秒相当于一周）：\n\n```http\nHTTP/1.1 200 OK\nContent-Type: text/html\nContent-Length: 1024\nDate: Tue, 22 Feb 2022 22:22:22 GMT\nCache-Control: max-age=604800\n\n\u003c!doctype html>\n…\n```\n\n存储示例响应的缓存会计算响应生成后经过的时间，并将结果用作响应的*存活时间*。\n\n对于该示例的响应，`max-age` 的含义如下：\n\n- 如果响应的存活时间*小于*一周，则响应为*新鲜的*。\n- 如果响应的存活时间*超过*一周，则响应为*过期的*。\n\n只要存储的响应保持新鲜，它将用于兑现客户端请求。\n\n当响应存储在共享缓存中时，可以向客户端告知该响应的存活时间。继续上面的示例，如果共享缓存将响应存储了一天，那么对于后续的客户端请求，共享缓存会返回以下响应。\n\n```http\nHTTP/1.1 200 OK\nContent-Type: text/html\nContent-Length: 1024\nDate: Tue, 22 Feb 2022 22:22:22 GMT\nCache-Control: max-age=604800\nAge: 86400\n\n\u003c!doctype html>\n…\n```\n\n收到该响应的客户端会发现它在剩余的 518400 秒内是有效的，这是响应的 `max-age` 和 `Age` 之间的差异。\n\n","sha256":"290a45ac65c866683aa2c13ea9601e0d565a793753cf85ae885426b51419e045","fileSha256":"489aa343700a725eea2e1ac907e809f95dc0272174180ea7ba7202defadfcbcc","id":"s1"},{"title":"Expires 或 max-age","topic":"缓存策略","priority":1,"reason":"配置静态资源的有效期时，两个响应头同时出现该听谁的？","posts":[{"title":"字节跳动前端面经（二面）","url":"https://www.nowcoder.com/discuss/353159044976287744","topic":"缓存命中和重新验证的适用场景"}],"src":{"repo":"mdn/translated-content","rev":"d33e6cd2d30cdbe922ca3a465ab3ee8d1c2418ac","path":"files/zh-cn/web/http/guides/caching/index.md","credit":"MDN Web Docs contributors","license":"CC BY-SA 2.5（代码另见许可）","licenseUrl":"https://github.com/mdn/translated-content/blob/d33e6cd2d30cdbe922ca3a465ab3ee8d1c2418ac/LICENSE.md"},"url":"https://github.com/mdn/translated-content/blob/d33e6cd2d30cdbe922ca3a465ab3ee8d1c2418ac/files/zh-cn/web/http/guides/caching/index.md#L139","line":139,"html":"\u003ch2>Expires 或 max-age\u003c/h2>\n\u003cp>在 HTTP/1.0 中，有效期是通过 \u003ccode>Expires\u003c/code> 标头来指定的。\u003c/p>\n\u003cp>\u003ccode>Expires\u003c/code> 标头使用明确的时间而不是通过指定经过的时间来指定缓存的生命周期。\u003c/p>\n\u003cpre>\u003ccode class=\"language-http\">Expires: Tue, 28 Feb 2022 22:22:22 GMT\n\u003c/code>\u003c/pre>\n\u003cp>但是时间格式难以解析，也发现了很多实现的错误，有可能通过故意偏移系统时钟来诱发问题；因此，在 HTTP/1.1 中，\u003ccode>Cache-Control\u003c/code> 采用了 \u003ccode>max-age\u003c/code>——用于指定经过的时间。\u003c/p>\n\u003cp>如果 \u003ccode>Expires\u003c/code> 和 \u003ccode>Cache-Control: max-age\u003c/code> 都可用，则将 \u003ccode>max-age\u003c/code> 定义为首选。因此，由于 HTTP/1.1 已被广泛使用，无需特地提供 \u003ccode>Expires\u003c/code>。\u003c/p>\n","text":"## Expires 或 max-age\n\n在 HTTP/1.0 中，有效期是通过 `Expires` 标头来指定的。\n\n`Expires` 标头使用明确的时间而不是通过指定经过的时间来指定缓存的生命周期。\n\n```http\nExpires: Tue, 28 Feb 2022 22:22:22 GMT\n```\n\n但是时间格式难以解析，也发现了很多实现的错误，有可能通过故意偏移系统时钟来诱发问题；因此，在 HTTP/1.1 中，`Cache-Control` 采用了 `max-age`——用于指定经过的时间。\n\n如果 `Expires` 和 `Cache-Control: max-age` 都可用，则将 `max-age` 定义为首选。因此，由于 HTTP/1.1 已被广泛使用，无需特地提供 `Expires`。\n\n","sha256":"ce6f4d95b6535cfe161ea158c0f64638a8c791efe8ab7baa2602dc38a732aee0","fileSha256":"489aa343700a725eea2e1ac907e809f95dc0272174180ea7ba7202defadfcbcc","id":"s2"},{"title":"验证","topic":"条件请求","priority":0,"reason":"上线后仍是旧文件？先确认浏览器有没有发出条件请求。","posts":[{"title":"字节跳动前端面经（二面）","url":"https://www.nowcoder.com/discuss/353159044976287744","topic":"缓存命中和重新验证的适用场景"},{"title":"2022面经（字节跳动前端一面凉经）","url":"https://www.nowcoder.com/discuss/416982792389636096","topic":"强缓存与协商缓存的判断依据"}],"src":{"repo":"mdn/translated-content","rev":"d33e6cd2d30cdbe922ca3a465ab3ee8d1c2418ac","path":"files/zh-cn/web/http/guides/caching/index.md","credit":"MDN Web Docs contributors","license":"CC BY-SA 2.5（代码另见许可）","licenseUrl":"https://github.com/mdn/translated-content/blob/d33e6cd2d30cdbe922ca3a465ab3ee8d1c2418ac/LICENSE.md"},"url":"https://github.com/mdn/translated-content/blob/d33e6cd2d30cdbe922ca3a465ab3ee8d1c2418ac/files/zh-cn/web/http/guides/caching/index.md#L184","line":184,"html":"\u003ch2>验证\u003c/h2>\n\u003cp>过期的响应不会立即被丢弃。HTTP 有一种机制，可以通过询问源服务器将旧响应转换为新响应。这称为\u003cstrong>验证\u003c/strong>，有时也称为\u003cstrong>重新验证\u003c/strong>。\u003c/p>\n\u003cp>验证是通过使用包含 \u003ccode>If-Modified-Since\u003c/code> 或 \u003ccode>If-None-Match\u003c/code> 请求标头的\u003cstrong>条件请求\u003c/strong>完成的。\u003c/p>\n\u003ch3>If-Modified-Since\u003c/h3>\n\u003cp>以下响应在 22:22:22 生成，\u003ccode>max-age\u003c/code> 为 1 小时，因此你知道它在 23:22:22 之前是有效的。\u003c/p>\n\u003cpre>\u003ccode class=\"language-http\">HTTP/1.1 200 OK\nContent-Type: text/html\nContent-Length: 1024\nDate: Tue, 22 Feb 2022 22:22:22 GMT\nLast-Modified: Tue, 22 Feb 2022 22:00:00 GMT\nCache-Control: max-age=3600\n\n&lt;!doctype html&gt;\n…\n\u003c/code>\u003c/pre>\n\u003cp>到 23:22:22 时，响应会过时并且不能重用缓存。因此，下面的请求显示客户端发送带有 \u003ccode>If-Modified-Since\u003c/code> 请求标头的请求，以询问服务器自指定时间以来是否有任何的改变。\u003c/p>\n\u003cpre>\u003ccode class=\"language-http\">GET /index.html HTTP/1.1\nHost: example.com\nAccept: text/html\nIf-Modified-Since: Tue, 22 Feb 2022 22:00:00 GMT\n\u003c/code>\u003c/pre>\n\u003cp>如果内容自指定时间以来没有更改，服务器将响应 \u003ccode>304 Not Modified\u003c/code>。\u003c/p>\n\u003cp>由于此响应仅表示“没有变化”，因此没有响应主体——只有一个状态码——因此传输大小非常小。\u003c/p>\n\u003cpre>\u003ccode class=\"language-http\">HTTP/1.1 304 Not Modified\nContent-Type: text/html\nDate: Tue, 22 Feb 2022 23:22:22 GMT\nLast-Modified: Tue, 22 Feb 2022 22:00:00 GMT\nCache-Control: max-age=3600\n\u003c/code>\u003c/pre>\n\u003cp>收到该响应后，客户端将存储的过期响应恢复为有效的，并可以在剩余的 1 小时内重复使用它。\u003c/p>\n\u003cp>服务器可以从操作系统的文件系统中获取修改时间，这对于提供静态文件的情况来说是比较容易做到的。但是，也存在一些问题；例如，时间格式复杂且难以解析，分布式服务器难以同步文件更新时间。\u003c/p>\n\u003cp>为了解决这些问题，\u003ccode>ETag\u003c/code> 响应标头被标准化作为替代方案。\u003c/p>\n\u003ch3>ETag/If-None-Match\u003c/h3>\n\u003cp>\u003ccode>ETag\u003c/code> 响应标头的值是服务器生成的任意值。服务器对于生成值没有任何限制，因此服务器可以根据他们选择的任何方式自由设置值——例如主体内容的散列或版本号。\u003c/p>\n\u003cp>举个例子，如果 \u003ccode>ETag\u003c/code> 标头使用了散列值，\u003ccode>index.html\u003c/code> 资源的散列值是 \u003ccode>33a64df5\u003c/code>，响应如下：\u003c/p>\n\u003cpre>\u003ccode class=\"language-http\">HTTP/1.1 200 OK\nContent-Type: text/html\nContent-Length: 1024\nDate: Tue, 22 Feb 2022 22:22:22 GMT\nETag: \"33a64df5\"\nCache-Control: max-age=3600\n\n&lt;!doctype html&gt;\n…\n\u003c/code>\u003c/pre>\n\u003cp>如果该响应是过期的，则客户端获取缓存响应的 \u003ccode>ETag\u003c/code> 响应标头的值，并将其放入 \u003ccode>If-None-Match\u003c/code> 请求标头中，以询问服务器资源是否已被修改：\u003c/p>\n\u003cpre>\u003ccode class=\"language-http\">GET /index.html HTTP/1.1\nHost: example.com\nAccept: text/html\nIf-None-Match: \"33a64df5\"\n\u003c/code>\u003c/pre>\n\u003cp>如果服务器为请求的资源确定的 \u003ccode>ETag\u003c/code> 标头的值与请求中的 \u003ccode>If-None-Match\u003c/code> 值相同，则服务器将返回 \u003ccode>304 Not Modified\u003c/code>。\u003c/p>\n\u003cp>但是，如果服务器确定请求的资源现在应该具有不同的 \u003ccode>ETag\u003c/code> 值，则服务器将其改为 \u003ccode>200 OK\u003c/code> 和资源的最新版本进行响应。\u003c/p>\n\u003cblockquote>\n\u003cp>[!NOTE]\nRFC9110 建议服务器在发送 \u003ccode>200\u003c/code> 响应时，尽可能同时发送 \u003ccode>ETag\u003c/code> 和 \u003ccode>Last-Modified\u003c/code>。在缓存重新验证过程中，如果同时存在 \u003ccode>If-Modified-Since\u003c/code> 和 \u003ccode>If-None-Match\u003c/code>，则对验证器而言，\u003ccode>If-None-Match\u003c/code> 具有优先级。如果你仅考虑缓存，可能会认为 \u003ccode>Last-Modified\u003c/code> 没有必要。然而，\u003ccode>Last-Modified\u003c/code> 不仅对缓存有用；它还是一种标准 HTTP 标头，内容管理系统（CMS）会利用它显示最后修改时间，爬虫会利用它调整抓取频率，此外还有其他各种用途。因此，从整个 HTTP 生态系统的角度来看，最好同时提供 \u003ccode>ETag\u003c/code> 和 \u003ccode>Last-Modified\u003c/code>。\u003c/p>\n\u003c/blockquote>\n\u003ch3>强制重新验证\u003c/h3>\n\u003cp>如果你不希望重复使用响应，而是希望始终从服务器获取最新内容，则可以使用 \u003ccode>no-cache\u003c/code> 指令强制验证。\u003c/p>\n\u003cp>通过在响应中添加 \u003ccode>Cache-Control: no-cache\u003c/code> 以及 \u003ccode>Last-Modified\u003c/code> 和 \u003ccode>ETag\u003c/code>——如下所示——如果请求的资源已更新，客户端将收到 \u003ccode>200 OK\u003c/code> 响应，否则，如果请求的资源尚未更新，则会收到 \u003ccode>304 Not Modified\u003c/code> 响应。\u003c/p>\n\u003cpre>\u003ccode class=\"language-http\">HTTP/1.1 200 OK\nContent-Type: text/html\nContent-Length: 1024\nDate: Tue, 22 Feb 2022 22:22:22 GMT\nLast-Modified: Tue, 22 Feb 2022 22:00:00 GMT\nETag: \"deadbeef\"\nCache-Control: no-cache\n\n&lt;!doctype html&gt;\n…\n\u003c/code>\u003c/pre>\n\u003cp>\u003ccode>max-age=0\u003c/code> 和 \u003ccode>must-revalidate\u003c/code> 的组合与 \u003ccode>no-cache\u003c/code> 具有相同的含义。\u003c/p>\n\u003cpre>\u003ccode class=\"language-http\">Cache-Control: max-age=0, must-revalidate\n\u003c/code>\u003c/pre>\n\u003cp>\u003ccode>max-age=0\u003c/code> 意味着响应立即过期，而 \u003ccode>must-revalidate\u003c/code> 意味着一旦过期就不得在没有重新验证的情况下重用它——因此，结合起来，语义似乎与 \u003ccode>no-cache\u003c/code> 相同。\u003c/p>\n\u003cp>然而，\u003ccode>max-age=0\u003c/code> 的使用是解决 HTTP/1.1 之前的许多实现无法处理 \u003ccode>no-cache\u003c/code> 这一指令——因此为了解决这个限制，\u003ccode>max-age=0\u003c/code> 被用作解决方法。\u003c/p>\n\u003cp>但是现在符合 HTTP/1.1 的服务器已经广泛部署，没有理由使用 \u003ccode>max-age=0\u003c/code> 和 \u003ccode>must-revalidate\u003c/code> 组合——你应该只使用 \u003ccode>no-cache\u003c/code>。\u003c/p>\n","text":"## 验证\n\n过期的响应不会立即被丢弃。HTTP 有一种机制，可以通过询问源服务器将旧响应转换为新响应。这称为**验证**，有时也称为**重新验证**。\n\n验证是通过使用包含 `If-Modified-Since` 或 `If-None-Match` 请求标头的**条件请求**完成的。\n\n### If-Modified-Since\n\n以下响应在 22:22:22 生成，`max-age` 为 1 小时，因此你知道它在 23:22:22 之前是有效的。\n\n```http\nHTTP/1.1 200 OK\nContent-Type: text/html\nContent-Length: 1024\nDate: Tue, 22 Feb 2022 22:22:22 GMT\nLast-Modified: Tue, 22 Feb 2022 22:00:00 GMT\nCache-Control: max-age=3600\n\n\u003c!doctype html>\n…\n```\n\n到 23:22:22 时，响应会过时并且不能重用缓存。因此，下面的请求显示客户端发送带有 `If-Modified-Since` 请求标头的请求，以询问服务器自指定时间以来是否有任何的改变。\n\n```http\nGET /index.html HTTP/1.1\nHost: example.com\nAccept: text/html\nIf-Modified-Since: Tue, 22 Feb 2022 22:00:00 GMT\n```\n\n如果内容自指定时间以来没有更改，服务器将响应 `304 Not Modified`。\n\n由于此响应仅表示“没有变化”，因此没有响应主体——只有一个状态码——因此传输大小非常小。\n\n```http\nHTTP/1.1 304 Not Modified\nContent-Type: text/html\nDate: Tue, 22 Feb 2022 23:22:22 GMT\nLast-Modified: Tue, 22 Feb 2022 22:00:00 GMT\nCache-Control: max-age=3600\n```\n\n收到该响应后，客户端将存储的过期响应恢复为有效的，并可以在剩余的 1 小时内重复使用它。\n\n服务器可以从操作系统的文件系统中获取修改时间，这对于提供静态文件的情况来说是比较容易做到的。但是，也存在一些问题；例如，时间格式复杂且难以解析，分布式服务器难以同步文件更新时间。\n\n为了解决这些问题，`ETag` 响应标头被标准化作为替代方案。\n\n### ETag/If-None-Match\n\n`ETag` 响应标头的值是服务器生成的任意值。服务器对于生成值没有任何限制，因此服务器可以根据他们选择的任何方式自由设置值——例如主体内容的散列或版本号。\n\n举个例子，如果 `ETag` 标头使用了散列值，`index.html` 资源的散列值是 `33a64df5`，响应如下：\n\n```http\nHTTP/1.1 200 OK\nContent-Type: text/html\nContent-Length: 1024\nDate: Tue, 22 Feb 2022 22:22:22 GMT\nETag: \"33a64df5\"\nCache-Control: max-age=3600\n\n\u003c!doctype html>\n…\n```\n\n如果该响应是过期的，则客户端获取缓存响应的 `ETag` 响应标头的值，并将其放入 `If-None-Match` 请求标头中，以询问服务器资源是否已被修改：\n\n```http\nGET /index.html HTTP/1.1\nHost: example.com\nAccept: text/html\nIf-None-Match: \"33a64df5\"\n```\n\n如果服务器为请求的资源确定的 `ETag` 标头的值与请求中的 `If-None-Match` 值相同，则服务器将返回 `304 Not Modified`。\n\n但是，如果服务器确定请求的资源现在应该具有不同的 `ETag` 值，则服务器将其改为 `200 OK` 和资源的最新版本进行响应。\n\n> [!NOTE]\n> RFC9110 建议服务器在发送 `200` 响应时，尽可能同时发送 `ETag` 和 `Last-Modified`。在缓存重新验证过程中，如果同时存在 `If-Modified-Since` 和 `If-None-Match`，则对验证器而言，`If-None-Match` 具有优先级。如果你仅考虑缓存，可能会认为 `Last-Modified` 没有必要。然而，`Last-Modified` 不仅对缓存有用；它还是一种标准 HTTP 标头，内容管理系统（CMS）会利用它显示最后修改时间，爬虫会利用它调整抓取频率，此外还有其他各种用途。因此，从整个 HTTP 生态系统的角度来看，最好同时提供 `ETag` 和 `Last-Modified`。\n\n### 强制重新验证\n\n如果你不希望重复使用响应，而是希望始终从服务器获取最新内容，则可以使用 `no-cache` 指令强制验证。\n\n通过在响应中添加 `Cache-Control: no-cache` 以及 `Last-Modified` 和 `ETag`——如下所示——如果请求的资源已更新，客户端将收到 `200 OK` 响应，否则，如果请求的资源尚未更新，则会收到 `304 Not Modified` 响应。\n\n```http\nHTTP/1.1 200 OK\nContent-Type: text/html\nContent-Length: 1024\nDate: Tue, 22 Feb 2022 22:22:22 GMT\nLast-Modified: Tue, 22 Feb 2022 22:00:00 GMT\nETag: \"deadbeef\"\nCache-Control: no-cache\n\n\u003c!doctype html>\n…\n```\n\n`max-age=0` 和 `must-revalidate` 的组合与 `no-cache` 具有相同的含义。\n\n```http\nCache-Control: max-age=0, must-revalidate\n```\n\n`max-age=0` 意味着响应立即过期，而 `must-revalidate` 意味着一旦过期就不得在没有重新验证的情况下重用它——因此，结合起来，语义似乎与 `no-cache` 相同。\n\n然而，`max-age=0` 的使用是解决 HTTP/1.1 之前的许多实现无法处理 `no-cache` 这一指令——因此为了解决这个限制，`max-age=0` 被用作解决方法。\n\n但是现在符合 HTTP/1.1 的服务器已经广泛部署，没有理由使用 `max-age=0` 和 `must-revalidate` 组合——你应该只使用 `no-cache`。\n\n","sha256":"9c6ccdc7f55d2be1d245487e7a578fe547b48b8000b159f7a4f96faa6cf2991a","fileSha256":"489aa343700a725eea2e1ac907e809f95dc0272174180ea7ba7202defadfcbcc","id":"s3"},{"title":"不使用缓存","topic":"条件请求","priority":2,"reason":"处理敏感响应时，区分每次验证和不允许存储。","posts":[],"src":{"repo":"mdn/translated-content","rev":"d33e6cd2d30cdbe922ca3a465ab3ee8d1c2418ac","path":"files/zh-cn/web/http/guides/caching/index.md","credit":"MDN Web Docs contributors","license":"CC BY-SA 2.5（代码另见许可）","licenseUrl":"https://github.com/mdn/translated-content/blob/d33e6cd2d30cdbe922ca3a465ab3ee8d1c2418ac/LICENSE.md"},"url":"https://github.com/mdn/translated-content/blob/d33e6cd2d30cdbe922ca3a465ab3ee8d1c2418ac/files/zh-cn/web/http/guides/caching/index.md#L298","line":298,"html":"\u003ch2>不使用缓存\u003c/h2>\n\u003cp>\u003ccode>no-cache\u003c/code> 指令不会阻止响应的存储，而是阻止在没有重新验证的情况下重用响应。\u003c/p>\n\u003cp>如果你不希望将响应存储在任何缓存中，请使用 \u003ccode>no-store\u003c/code>。\u003c/p>\n\u003cpre>\u003ccode class=\"language-http\">Cache-Control: no-store\n\u003c/code>\u003c/pre>\n\u003cp>但是，一般来说，实践中“不缓存”的原因满足以下情况：\u003c/p>\n\u003cul>\n\u003cli>出于隐私原因，不希望特定客户以外的任何人存储响应。\u003c/li>\n\u003cli>希望始终提供最新信息。\u003c/li>\n\u003cli>不知道在过时的实现中会发生什么。\u003c/li>\n\u003c/ul>\n\u003cp>在这种情况下，\u003ccode>no-store\u003c/code> 并不总是最合适的指令。\u003c/p>\n\u003cp>以下部分更详细地介绍了这些情况。\u003c/p>\n\u003ch3>不与其他用户共享\u003c/h3>\n\u003cp>如果具有个性化内容的响应意外地对缓存的其他用户可见，那就会造成问题。\u003c/p>\n\u003cp>在这种情况下，使用 \u003ccode>private\u003c/code> 指令将导致个性化响应仅与特定客户端一起存储，而不会泄露给缓存的任何其他用户。\u003c/p>\n\u003cpre>\u003ccode class=\"language-http\">Cache-Control: private\n\u003c/code>\u003c/pre>\n\u003cp>在这种情况下，即使设置了 \u003ccode>no-store\u003c/code>，也必须设置 \u003ccode>private\u003c/code>。\u003c/p>\n\u003ch3>每次都提供最新的内容\u003c/h3>\n\u003cp>\u003ccode>no-store\u003c/code> 指令阻止存储响应，但不会删除相同 URL 的任何已存储响应。\u003c/p>\n\u003cp>换句话说，如果已经为特定 URL 存储了旧响应，则返回 \u003ccode>no-store\u003c/code> 不会阻止旧响应被重用。\u003c/p>\n\u003cp>但是，\u003ccode>no-cache\u003c/code> 指令将强制客户端在重用任何存储的响应之前发送验证请求。\u003c/p>\n\u003cpre>\u003ccode class=\"language-http\">Cache-Control: no-cache\n\u003c/code>\u003c/pre>\n\u003cp>如果服务端不支持条件请求，你可以强制客户端每次都访问服务端，总是得到最新的 200 OK 响应。\u003c/p>\n\u003ch3>兼容过时的实现\u003c/h3>\n\u003cp>作为忽略 \u003ccode>no-store\u003c/code> 的过时实现的解决方法，你可能会看到使用了诸如以下内容的大杂烩式的标头：\u003c/p>\n\u003cpre>\u003ccode class=\"language-http\">Cache-Control: no-store, no-cache, max-age=0, must-revalidate, proxy-revalidate\n\u003c/code>\u003c/pre>\n\u003cp>\u003ca href=\"https://learn.microsoft.com/zh-cn/previous-versions/troubleshoot/browsers/connectivity-navigation/how-to-prevent-caching\" target=\"_blank\" rel=\"noopener noreferrer\">推荐\u003c/a>使用 \u003ccode>no-cache\u003c/code> 作为处理这种过时的实现的替代方案，如果从一开始就设置 \u003ccode>no-cache\u003c/code> 就没问题，因为服务器总是会收到请求。\u003c/p>\n\u003cp>如果你关心的是共享缓存，你可以通过添加 \u003ccode>private\u003c/code> 来防止意外缓存：\u003c/p>\n\u003cpre>\u003ccode class=\"language-http\">Cache-Control: no-cache, private\n\u003c/code>\u003c/pre>\n\u003ch3>\u003ccode>no-store\u003c/code> 丢失了什么\u003c/h3>\n\u003cp>你可能认为添加 \u003ccode>no-store\u003c/code> 是选择退出缓存的正确方法。\u003c/p>\n\u003cp>但是，不建议随意授予 \u003ccode>no-store\u003c/code>，因为你失去了 HTTP 和浏览器所拥有的许多优势，包括浏览器的后退/前进缓存。\u003c/p>\n\u003cp>因此，要获得 Web 平台的全部功能集的优势，最好将 \u003ccode>no-cache\u003c/code> 与 \u003ccode>private\u003c/code> 结合使用。\u003c/p>\n","text":"## 不使用缓存\n\n`no-cache` 指令不会阻止响应的存储，而是阻止在没有重新验证的情况下重用响应。\n\n如果你不希望将响应存储在任何缓存中，请使用 `no-store`。\n\n```http\nCache-Control: no-store\n```\n\n但是，一般来说，实践中“不缓存”的原因满足以下情况：\n\n- 出于隐私原因，不希望特定客户以外的任何人存储响应。\n- 希望始终提供最新信息。\n- 不知道在过时的实现中会发生什么。\n\n在这种情况下，`no-store` 并不总是最合适的指令。\n\n以下部分更详细地介绍了这些情况。\n\n### 不与其他用户共享\n\n如果具有个性化内容的响应意外地对缓存的其他用户可见，那就会造成问题。\n\n在这种情况下，使用 `private` 指令将导致个性化响应仅与特定客户端一起存储，而不会泄露给缓存的任何其他用户。\n\n```http\nCache-Control: private\n```\n\n在这种情况下，即使设置了 `no-store`，也必须设置 `private`。\n\n### 每次都提供最新的内容\n\n`no-store` 指令阻止存储响应，但不会删除相同 URL 的任何已存储响应。\n\n换句话说，如果已经为特定 URL 存储了旧响应，则返回 `no-store` 不会阻止旧响应被重用。\n\n但是，`no-cache` 指令将强制客户端在重用任何存储的响应之前发送验证请求。\n\n```http\nCache-Control: no-cache\n```\n\n如果服务端不支持条件请求，你可以强制客户端每次都访问服务端，总是得到最新的 200 OK 响应。\n\n### 兼容过时的实现\n\n作为忽略 `no-store` 的过时实现的解决方法，你可能会看到使用了诸如以下内容的大杂烩式的标头：\n\n```http\nCache-Control: no-store, no-cache, max-age=0, must-revalidate, proxy-revalidate\n```\n\n[推荐](https://learn.microsoft.com/zh-cn/previous-versions/troubleshoot/browsers/connectivity-navigation/how-to-prevent-caching)使用 `no-cache` 作为处理这种过时的实现的替代方案，如果从一开始就设置 `no-cache` 就没问题，因为服务器总是会收到请求。\n\n如果你关心的是共享缓存，你可以通过添加 `private` 来防止意外缓存：\n\n```http\nCache-Control: no-cache, private\n```\n\n### `no-store` 丢失了什么\n\n你可能认为添加 `no-store` 是选择退出缓存的正确方法。\n\n但是，不建议随意授予 `no-store`，因为你失去了 HTTP 和浏览器所拥有的许多优势，包括浏览器的后退/前进缓存。\n\n因此，要获得 Web 平台的全部功能集的优势，最好将 `no-cache` 与 `private` 结合使用。\n\n","sha256":"9fd3a1b156a06b55c9737ee0934c1342d597c0ba4008bd95f18adce29b8c7bf4","fileSha256":"489aa343700a725eea2e1ac907e809f95dc0272174180ea7ba7202defadfcbcc","id":"s4"}],"warnings":[],"gaps":[]}</script>
+<script>
+const $=s=>document.querySelector(s),book=JSON.parse($('#data').textContent),all=book.entries;
+const esc=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const link=(u,t)=>'<a href="'+esc(u)+'" target="_blank" rel="noreferrer noopener">'+esc(t)+' ↗</a>';
+let e,rank=-1,shown=[];
+const key=x=>'riayn:'+book.role+':'+x.sha256;
+let memory={};
+function get(x){try{return memory[key(x)]??JSON.parse(localStorage.getItem(key(x)))??{}}catch{return memory[key(x)]||{}}}
+function set(o,x=e){
+ const v=memory[key(x)]={...get(x),...o};
+ try{localStorage.setItem(key(x),JSON.stringify(v));$('#state').textContent='已保存到当前浏览器'}catch{$('#state').textContent='无法持久保存，请导出笔记'}
+}
+function dl(name,text){
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)
+}
+const tag=p=>'<span class="p p'+p+'">P'+p+'</span>';
+function nav(){
+ const q=$('#q').value.trim().toLowerCase();
+ shown=all.filter(x=>(rank<0||x.priority===rank)&&[x.topic,x.title,x.text,x.src.repo,x.reason,...x.posts.map(p=>p.topic+' '+p.title)].join(' ').toLowerCase().includes(q));
+ $('#filters').innerHTML=['全部','P0 必看','P1 重点','P2 选读'].map((t,i)=>'<button data-i="'+(i-1)+'" class="'+(i-1===rank?'on':'')+'">'+t+'</button>').join('');
+ let group='';
+ $('nav').innerHTML=shown.map(x=>{
+ const heading=group===x.topic?'':'<h3>'+esc(x.topic)+'</h3>';group=x.topic;
+ return heading+'<a href="#'+x.id+'" class="'+(e===x?'current':'')+'">'+tag(x.priority)+'<span>'+(get(x).done?'✓ ':'')+esc(x.title)+'</span></a>'
+ }).join('')||'没有匹配项';
+ $('#progress').textContent='已读 '+all.filter(x=>get(x).done).length+' / '+all.length+' · 当前 '+shown.length+' 节';
+ $('#done').classList.toggle('on',!!get(e).done);$('#done').textContent=get(e).done?'已读 ✓':'标为已读';
+ $('#prev').disabled=shown.indexOf(e)<=0;$('#next').disabled=!shown.length||shown.indexOf(e)===shown.length-1;
+}
+function show(x){
+ document.body.classList.remove('open');e=x;
+ $('#pos').textContent=(all.indexOf(e)+1)+' / '+all.length;
+ const c=e.src;
+ $('#context').innerHTML=tag(e.priority)+'　'+esc(e.topic)+' · '+esc(e.reason)+'<p>'+link(e.url,c.repo)+'　'+esc(c.credit)+' · '+link(c.licenseUrl,c.license)+'</p>'+
+ '<button id="raw">查看原文件</button> <button id="download">下载原文</button>'+
+ (e.posts.length?'<details open><summary>面经线索 · '+e.posts.length+'</summary>'+e.posts.map(p=>'<p>'+link(p.url,p.title)+'　'+esc(p.topic)+'</p>').join('')+'</details>':'')+
+ (book.gaps.length?'<details><summary>资料缺口</summary>'+book.gaps.map(g=>'<p>'+esc(g)+'</p>').join('')+'</details>':'');
+ $('article').innerHTML=e.html;
+ $('#download').onclick=()=>dl(e.id+'.md',e.text);
+ let raw=false;
+ $('#raw').onclick=()=>{raw=!raw;rawView=raw;selectQuote(null);$('#raw').textContent=raw?'返回排版':'查看原文件';$('article').innerHTML=raw?'<pre>'+esc(e.text)+'</pre>':e.html};
+ $('textarea').value=get(e).note||'';restore();nav();scrollTo(0,0);$('nav .current')?.scrollIntoView({block:'nearest'})
+}
+$('#role').textContent=document.title=book.role;
+$('#menu').onclick=()=>document.body.classList.add('open');
+$('#shade').onclick=()=>document.body.classList.remove('open');
+$('nav').onclick=ev=>{if(ev.target.closest('a'))document.body.classList.remove('open')};
+$('#filters').onclick=ev=>{if(ev.target.dataset.i!=null){rank=+ev.target.dataset.i;nav();if(shown.length&&!shown.includes(e))location.hash=shown[0].id}};
+$('#q').oninput=nav;
+$('#prev').onclick=()=>location.hash=shown[shown.indexOf(e)-1].id;
+$('#next').onclick=()=>location.hash=shown[shown.indexOf(e)+1].id;
+$('#done').onclick=()=>{set({done:!get(e).done});nav()};
+$('textarea').oninput=ev=>set({note:ev.target.value});
+const localAsk=document.body.hasAttribute('data-local-ask');
+let anchor=null,rawView=false,busy=false;
+const ordered=x=>[...(get(x).marks||[])].sort((a,b)=>a.start-b.start||a.end-b.end);
+const quoteText=m=>'> '+m.text.replaceAll('\n','\n> ');
+function drawMarks(){
+ const list=$('#marks');list.replaceChildren();
+ for(const m of ordered(e)){
+  const row=document.createElement('div'),jump=document.createElement('button'),remove=document.createElement('button');
+  jump.textContent=m.text;jump.title='定位原文';remove.textContent='移除';
+  jump.onclick=()=>{
+   if(rawView)$('#raw').click();
+   const root=$('article');
+   if(root.textContent.slice(m.start,m.end)!==m.text){$('#state').textContent='原文位置已变化，摘录已保留';return}
+   const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),range=document.createRange();
+   let p=0;
+   for(let n=walker.nextNode();n;n=walker.nextNode()){
+    const end=p+n.length;
+    if(p<=m.start&&m.start<end)range.setStart(n,m.start-p);
+    if(p<m.end&&m.end<=end){range.setEnd(n,m.end-p);break}
+    p=end;
+   }
+   getSelection().removeAllRanges();getSelection().addRange(range);
+   window.scrollBy(0,range.getBoundingClientRect().top-innerHeight/3);
+   selectQuote(m);
+  };
+  remove.onclick=()=>{
+   set({marks:ordered(e).filter(v=>v.start!==m.start||v.end!==m.end)});
+   if(anchor?.start===m.start&&anchor?.end===m.end)selectQuote(null);
+   drawMarks()
+  };
+  row.append(jump,remove);list.append(row)
+ }
+}
+function selectQuote(m){
+ anchor=m;$('#picked').hidden=!m;$('#quoteText').textContent=m?.text||'';
+}
+function drawConversation(){
+ const {answer,failedQuestion}=get(e);
+ const status=busy?.entry===e?'问　'+busy.question+'\n\n回答中…':failedQuestion?'未发送成功的问题　'+failedQuestion:'';
+ $('#answer').textContent=[answer,status].filter(Boolean).join('\n\n');
+}
+function restore(){
+ rawView=false;selectQuote(null);drawMarks();
+ $('#question').value=get(e).draft||'';
+ drawConversation();
+ $('#state').textContent='笔记保存在当前浏览器'
+}
+document.addEventListener('selectionchange',()=>{
+ const sel=getSelection(),root=$('article');
+ if(rawView||sel.isCollapsed||!sel.rangeCount||!root.contains(sel.anchorNode)||!root.contains(sel.focusNode))return;
+ const range=sel.getRangeAt(0),before=document.createRange();
+ before.selectNodeContents(root);before.setEnd(range.startContainer,range.startOffset);
+ const s=range.toString(),text=s.trim(),start=before.toString().length+s.indexOf(text);
+ if(text)selectQuote({text,start,end:start+text.length})
+});
+$('#clearQuote').onclick=()=>selectQuote(null);
+$('#quote').onclick=()=>{
+ if(!anchor)return $('#state').textContent='请先选中排版正文';
+ const marks=ordered(e);
+ if(!marks.some(m=>m.start===anchor.start&&m.end===anchor.end)){
+  set({marks:[...marks,anchor]});drawMarks()
+ }
+};
+$('#question').oninput=ev=>set({draft:ev.target.value});
+$('#copy').onclick=async()=>{
+ const q=['请结合原文解答我的问题。',e.title+' '+e.url,anchor?.text||ordered(e).map(quoteText).join('\n'),$('#question').value||get(e).note].filter(Boolean).join('\n\n');
+ try{await navigator.clipboard.writeText(q);$('#state').textContent='已复制'}catch{prompt('复制提问',q)}
+};
+$('#save').onclick=()=>dl('notes.md',all.filter(x=>get(x).note||ordered(x).length||get(x).answer).map(x=>['## '+x.title,x.url,...ordered(x).map(quoteText),get(x).note,get(x).answer].filter(Boolean).join('\n\n')).join('\n\n'));
+if(localAsk){
+ $('#send').hidden=false;$('#keyTip').textContent='Shift + Enter 发送 · Enter 换行。发送时会将问题、选段及附近原文交给所选模型。';
+ $('#question').onkeydown=ev=>{
+  if(ev.key!=='Enter'||!ev.shiftKey||ev.ctrlKey||ev.metaKey||ev.altKey||ev.isComposing||ev.keyCode===229)return;
+  ev.preventDefault();if(!ev.repeat)$('#send').click()
+ };
+ $('#send').onclick=async()=>{
+  const input=$('#question'),raw=input.value,question=raw.trim(),entry=e;
+  if(!question||busy)return;
+  const offset=anchor?.start||0;
+  const text=rawView?e.text:$('article').textContent;
+  const body={...window.readerModelChoice,question,title:e.title,quote:anchor?.text.slice(0,3000)||'',context:text.slice(Math.max(0,offset-2200),offset+4700)};
+  busy={entry,question};
+  input.value='';set({draft:'',failedQuestion:''},entry);drawConversation();
+  $('#send').disabled=true;$('#send').textContent='回答中…';
+  try{
+   const response=await fetch('/ask',{method:'POST',headers:{'Content-Type':'application/json','X-Reader':'1'},body:JSON.stringify(body)});
+   const result=await response.json();
+   if(!response.ok||!result.answer)throw Error(result.error||'暂时无法回答');
+   const last=get(entry),answer=[last.answer,'问　'+question,'答　'+result.answer].filter(Boolean).join('\n\n');
+   set({answer},entry);
+  }catch(err){
+   if(get(entry).draft)set({failedQuestion:question},entry);
+   else{
+    set({draft:raw},entry);
+    if(entry===e)input.value=raw;
+   }
+   $('#state').textContent=err instanceof TypeError?'无法连接本机服务，请重新启动后重试。':err.message;
+  }finally{
+   busy=false;$('#send').disabled=false;$('#send').textContent='发送';
+   if(entry===e)drawConversation();
+  }
+ }
+}
+window.onhashchange=()=>show(all.find(x=>'#'+x.id===location.hash)||all[0]);window.onhashchange();
+</script><script>
+// 样例沿用生成读本的正文、检索、标注与导出，只补充本页的导航。
+const menu = document.querySelector('#menu');
+menu.setAttribute('aria-controls', 'directory');
+const notes = document.querySelector('#notesLink');
+const closeMenu = document.querySelector('#hideMenu');
+const sidebar = document.querySelector('aside');
+sidebar.id = 'directory';
+const chapter = document.querySelector('article');
+const mobile = matchMedia('(max-width: 840px)');
+const repo = 'https://github.com/starkingd/read-is-all-you-need';
+
+function refresh() {
+  // MDN 站点的术语宏只在排版视图处理，下载和查看原文件仍为固定版本的原文。
+  if (!chapter.querySelector(':scope > pre:only-child')) {
+    const walker = document.createTreeWalker(chapter, NodeFilter.SHOW_TEXT);
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      if (node.data.includes('{{Glossary("TTL")}}')) node.data = node.data.replace('{{Glossary("TTL")}}', 'TTL');
+    }
+  }
+  document.title = (chapter.querySelector('h2')?.textContent || 'HTTP 缓存') + ' · Read Is All You Need';
+  menu.setAttribute('aria-expanded', String(document.body.classList.contains('open')));
+}
+
+function hide() {
+  document.body.classList.remove('open');
+  menu.setAttribute('aria-expanded', 'false');
+  menu.focus({preventScroll:true});
+}
+menu.addEventListener('click', () => {
+  menu.setAttribute('aria-expanded', 'true');
+  closeMenu.focus({preventScroll:true});
+});
+closeMenu.onclick = hide;
+document.querySelector('#shade').addEventListener('click', hide);
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && document.body.classList.contains('open')) hide();
+});
+sidebar.querySelector('nav').addEventListener('click', ev => {
+  if (ev.target.closest('a') && mobile.matches) hide();
+});
+notes.onclick = () => {
+  document.querySelector('#notes').scrollIntoView({block:'start'});
+  document.querySelector('#notes textarea').focus({preventScroll:true});
+};
+// 长章节中保留原有的摘录操作，让选区到笔记之间不需要滚动数屏。
+const quote = document.querySelector('#quote');
+const action = document.createElement('button');
+action.id = 'quickQuote';
+action.textContent = '摘录';
+action.hidden = true;
+notes.after(action);
+function syncSelection() {
+  action.hidden = document.querySelector('#picked').hidden;
+  notes.hidden = !action.hidden;
+}
+new MutationObserver(syncSelection).observe(document.querySelector('#picked'), { attributes: true, attributeFilter: ['hidden'], childList: true, subtree: true });
+action.onclick = () => {
+  quote.click();
+  action.hidden = true;
+  notes.hidden = false;
+  notes.click();
+};
+const credits = document.createElement('div');
+credits.className = 'credits';
+credits.innerHTML = '<p>选自 <a href="https://developer.mozilla.org/zh-CN/docs/Web/HTTP/Guides/Caching">MDN Web Docs《HTTP 缓存》</a>，作者 MDN Web Docs contributors。正文按 <a href="https://creativecommons.org/licenses/by-sa/2.5/">CC BY-SA 2.5</a> 许可节选与排版，代码许可见各节来源。面经仅作示例，优先级取决于岗位任务。</p>' +
+  '<p>笔记保存在当前浏览器。下载的离线版不含个人记录，请单独导出笔记。</p>' +
+  '<p><a href="./sources.json">查看来源清单</a>　·　<a href="' + repo + '">返回 GitHub ↗</a></p>';
+document.querySelector('#page').append(credits);
+new MutationObserver(refresh).observe(chapter, {childList:true});
+refresh();
+
+</script></body></html>
