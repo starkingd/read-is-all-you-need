@@ -4,7 +4,12 @@
 
 Turn a job description into an offline interview study guide. The Codex skill finds open documentation and public interview reports, then ranks chapters by relevance to the role. The builder extracts complete sections from a pinned Git commit. Each section comes with a selection reason and a link back to the source.
 
-[![An HTTP caching guide for a front-end role, filtered to two essential sections, with MDN attribution and interview links](docs/images/reader.png)](https://starkingd.github.io/read-is-all-you-need/#s3)
+<p align="center">
+  <a href="https://starkingd.github.io/read-is-all-you-need/#s3"><picture>
+    <source media="(max-width: 640px)" srcset="docs/images/reader-mobile.png">
+    <img src="docs/images/reader.png" width="100%" alt="An HTTP caching guide for a front-end role, filtered to two essential sections, with MDN attribution and interview links">
+  </picture></a>
+</p>
 
 **Try the Chinese-language sample.** Open [the HTTP caching guide](https://starkingd.github.io/read-is-all-you-need/#s3), filter by **P0** and search for `ETag`. Select a sentence and choose **摘录** to save an excerpt. **导出笔记** exports Markdown notes. **下载离线版** downloads a self-contained HTML reader without your notes. No sign-in or model access is needed.
 

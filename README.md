@@ -1,24 +1,32 @@
 <p align="center">
-  <a href="https://starkingd.github.io/read-is-all-you-need/#s3"><img src="docs/images/cover.svg" width="100%" alt="Read Is All You Need · 给一份岗位 JD，生成能查出处的原文读本。点击试读 HTTP 缓存章节。"></a>
+  <a href="https://starkingd.github.io/read-is-all-you-need/#s3"><picture>
+    <source media="(max-width: 640px)" srcset="docs/images/cover-mobile.svg">
+    <img src="docs/images/cover.svg" width="100%" alt="Read Is All You Need · 给一份岗位 JD，生成能查出处的原文读本。点击试读 HTTP 缓存章节。">
+  </picture></a>
 </p>
 
 <p align="center">
-  <a href="https://starkingd.github.io/read-is-all-you-need/#s3"><strong>在线试读 ↗</strong></a>　·　<a href="#安装">用自己的 JD</a>　·　<a href="docs/guide.md#标注与本机问答">本机问答</a>　·　<a href="CHANGELOG.md">更新记录</a>　·　<a href="README.en.md">English</a>
+  <a href="https://starkingd.github.io/read-is-all-you-need/#s3"><strong>在线试读</strong></a> · <a href="#安装">安装</a> · <a href="docs/guide.md#标注与本机问答">问答</a> · <a href="CHANGELOG.md">更新</a> · <a href="README.en.md">English</a>
 </p>
 
-**Read Is All You Need** 是一个面试备考用的 Codex Skill。贴上招聘描述、岗位截图或职位链接，Codex 会查找开源文档和公开面经，按岗位任务选出值得读的章节。你收到的是一本能离线搜索、摘录、回查原文的 HTML 读本。
+**Read Is All You Need** 是一个面试备考用的 Codex Skill。贴上岗位描述、截图或链接，它会检索开源文档和面经，按岗位任务选出完整原文章节，生成能离线搜索和摘录的读本。
 
-## 前端面试只剩一晚，HTTP 缓存先读什么？
+## 前端面试，缓存先读什么？
 
 > 岗位要求　优化网页加载，配置 HTTP 缓存，排查上线后静态资源未更新的问题。
 
-[打开这份读本](https://starkingd.github.io/read-is-all-you-need/#s3)，在目录里选 **P0 必看**，4 节就只剩 2 节。先看浏览器[能把旧响应复用多久](https://starkingd.github.io/read-is-all-you-need/#s1)，再看过期后[如何向服务器验证](https://starkingd.github.io/read-is-all-you-need/#s3)。搜索 `ETag` 就能定位到后一节。
+[打开这份读本](https://starkingd.github.io/read-is-all-you-need/#s3)，在目录选 **P0 必看**，从 4 节筛出 2 节。先读[缓存有效期](https://starkingd.github.io/read-is-all-you-need/#s1)，再读[过期后的验证](https://starkingd.github.io/read-is-all-you-need/#s3)。搜索 `ETag` 能找到后一节。
 
-[![在线试读页，左侧按岗位筛选两节必看内容，右侧展示选章理由、MDN 原文、授权和两条面经线索](docs/images/reader.png)](https://starkingd.github.io/read-is-all-you-need/#s3)
+<p align="center">
+  <a href="https://starkingd.github.io/read-is-all-you-need/#s3"><picture>
+    <source media="(max-width: 640px)" srcset="docs/images/reader-mobile.png">
+    <img src="docs/images/reader.png" width="100%" alt="在线试读页中的缓存验证章节，展示 P0 选章理由、MDN 原文、授权和两条面经线索">
+  </picture></a>
+</p>
 
 选中一句话，点 **「摘录」**，再从目录导出 Markdown 笔记。点 **「下载离线版」** 可以把整本书带走。试读无需安装、登录或填写密钥。
 
-样例节选自 [MDN Web Docs contributors《HTTP 缓存》](https://github.com/mdn/translated-content/blob/d33e6cd2d30cdbe922ca3a465ab3ee8d1c2418ac/files/zh-cn/web/http/guides/caching/index.md)，正文遵循 [CC BY-SA 2.5](https://creativecommons.org/licenses/by-sa/2.5/)。两篇面经年代较早，仅展示如何关联考点。优先级表示这份岗位的阅读顺序，不代表面试题频。
+样例节选自 [MDN Web Docs contributors《HTTP 缓存》](https://github.com/mdn/translated-content/blob/d33e6cd2d30cdbe922ca3a465ab3ee8d1c2418ac/files/zh-cn/web/http/guides/caching/index.md)，正文遵循 [CC BY-SA 2.5](https://creativecommons.org/licenses/by-sa/2.5/)。两篇早期面经仅作示例，阅读优先级不代表题频。
 
 ## 安装
 
@@ -52,11 +60,9 @@ $read-is-all-you-need
 
 ## 拿到读本后
 
-| 想做什么 | 打开哪个文件 |
-| --- | --- |
-| 先读最重要的内容 | 双击 `index.html`，按 P0 必看、P1 重点、P2 选读筛选，或搜索正文和面经。 |
-| 确认原话和上下文 | 在阅读页点「查看原文件」，或打开 `originals/` 里的 Markdown。保留选中小节的标题、子标题和代码块。 |
-| 核对出处与遗漏 | 查阅 [`sources.json` 样例](https://starkingd.github.io/read-is-all-you-need/sources.json)，可见来源仓库、固定提交、起始行、文件校验值、授权和资料缺口。 |
+- **开始读**　双击 `index.html`，按 P0 必看、P1 重点、P2 选读筛选，或搜索正文和面经。
+- **查看原话**　点「查看原文件」，或打开 `originals/` 里的 Markdown，核对完整小节、子标题和代码块。
+- **核对出处**　打开 [`sources.json`](https://starkingd.github.io/read-is-all-you-need/sources.json)，查来源仓库、固定提交、起始行、文件校验值、授权和资料缺口。
 
 **想边读边问？** 双击打开的离线版支持「复制提问」。需要直接发送时，在仓库目录运行 `node scripts/serve.mjs "读本目录"`，将引号内的内容换成实际路径。通过本机页面选择 Codex 或厂商 API，按 <kbd>Shift</kbd> + <kbd>Enter</kbd> 发送。[配置模型与密钥](docs/guide.md#标注与本机问答)
 
