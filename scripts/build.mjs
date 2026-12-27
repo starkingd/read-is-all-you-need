@@ -16,6 +16,20 @@ async function mathCss(){
   return '/* '+license+' */\n'+css.replace(/src:url\((fonts\/[\w-]+\.woff2)\)[^}]+/g,(_,f)=>'src:url(data:font/woff2;base64,'+fonts[urls.indexOf(f)]+') format("woff2")');
 }
 const json=x=>JSON.stringify(x).replaceAll('<','\\u003c');
+// Quick review is separate editorial metadata. Only an already-verified
+// interview attached to this section may be credited as a question source.
+function review(part){
+  const q=part.quick;
+  if(q===undefined)return;
+  const short=(s,n)=>typeof s==='string'&&s.trim().length>0&&s.length<=n;
+  check(short(q?.question,180),'Expected a short quick.question');
+  check(Array.isArray(q.points)&&q.points.length>=1&&q.points.length<=4&&q.points.every(s=>short(s,150)),
+    'Expected 1–4 short quick.points');
+  if(q.pitfall!==undefined)check(short(q.pitfall,150),'Invalid quick.pitfall');
+  if(q.post!==undefined)check(typeof q.post==='string'&&part.posts?.includes(q.post),'Unknown quick.post for this section');
+  return {question:q.question,points:q.points,pitfall:q.pitfall,
+    postIndex:q.post===undefined?undefined:part.posts.indexOf(q.post)};
+}
 function clean(html) {
   return sanitize(html,{
     allowedTags:[...sanitize.defaults.allowedTags,'img','details','summary','sub','sup','eq','eqn','kbd','br','del'],
@@ -82,7 +96,7 @@ export async function build(plan,out,fetchFile=file){
       safeUrl(item.url);reports.add(item.url);return item
     });
     const html=await render(text,src,url,load,warnings);
-    entries.push({title,topic,priority,reason,posts,src,url,line,html,text,sha256:digest(text),fileSha256:digest(bytes),id:'s'+(entries.length+1)});
+    entries.push({title,topic,priority,reason,posts,quick:review(part),src,url,line,html,text,sha256:digest(text),fileSha256:digest(bytes),id:'s'+(entries.length+1)});
   }
   const book={role:plan.role,entries,warnings,gaps:plan.gaps||[]};
   const css=entries.some(e=>e.html.includes('class="katex'))?await mathCss():'';

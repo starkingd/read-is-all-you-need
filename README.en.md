@@ -4,6 +4,8 @@
 
 Turn a job description into an offline interview study guide. The Codex skill finds open documentation and public interview reports, then ranks chapters by relevance to the role. The builder extracts complete sections from a pinned Git commit. Each section comes with a selection reason and a link back to the source.
 
+**Quick review** highlights P0 sections in the outline and reading pane. Select **极简速览** to practice one question per section, reveal short answer points and check linked interview reports. **阅读本节原文** returns to the complete source. [Configure review cards](docs/guide.md#极简速览).
+
 <p align="center">
   <a href="https://starkingd.github.io/read-is-all-you-need/#s3"><picture>
     <source media="(max-width: 640px)" srcset="docs/images/reader-mobile.png">

@@ -39,6 +39,33 @@ test('self-contained reader preserves original bytes, removes active markup, ren
  assert.ok(!html.includes('example</script>'));
  assert.ok(!html.includes('/*FONTS*/'));
  assert.ok(data.entries[0].url.endsWith('#L5'));
+ assert.equal(data.entries[0].quick,undefined);
+});
+test('quick review keeps source bytes intact and cannot inject active markup or external interview links',async t=>{
+ const out=await mkdtemp(join(tmpdir(),'riayn-'));
+ t.after(()=>rm(out,{recursive:true,force:true}));
+ const question='查看 </script><script>alert(2)</script>';
+ const quick={question,points:['关键事实','例子'],pitfall:'风险',post:'demo',extra:'untrusted'};
+ const posts={demo:{url:'https://example.org/report',title:'记录',topic:'重点'}};
+ const section={...plan.sections[0],posts:['demo'],quick};
+ await build({...plan,posts,sections:[section]},out,load);
+ const html=await readFile(join(out,'index.html'),'utf8');
+ assert.match(html,/id="quick"/);
+ assert.ok(!html.includes(question));
+ const item=JSON.parse(html.split('id="data">')[1].split('</script>')[0]).entries[0];
+ assert.deepEqual(item.quick,{question,points:quick.points,pitfall:'风险',postIndex:0});
+ assert.equal(item.posts[item.quick.postIndex].url,posts.demo.url);
+ const manifest=JSON.parse(await readFile(join(out,'sources.json'),'utf8'));
+ assert.deepEqual(manifest.entries[0].quick,item.quick);
+ assert.equal(item.text,chapter);
+ assert.equal(await readFile(join(out,'originals','s1.md'),'utf8'),chapter);
+});
+test('reject empty review prompts, long or invalid points and unlinked reports',async()=>{
+ const valid={question:'A?',points:['one']};
+ for(const bad of [{question:' '},{points:[]},{points:['a'.repeat(151)]},{points:[1]},{points:Array(5).fill('x')},{pitfall:{}},{post:'fake'}]){
+  const section={...plan.sections[0],quick:{...valid,...bad}};
+  await assert.rejects(build({...plan,sections:[section]},null,load),/quick\./);
+ }
 });
 test('refuse overlapping chapters and invalid post references',async()=>{
  await assert.rejects(build({...plan,sections:[...plan.sections,{...plan.sections[0],line:7,expected:'子标题'}]},null,load),/Overlapping/);

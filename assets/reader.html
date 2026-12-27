@@ -28,6 +28,28 @@ pre{background:#183730;color:#f5fcf8;overflow:auto;border-radius:10px;padding:16
 #marks button:first-child,#quoteText{flex:1;text-align:left;white-space:pre-wrap;overflow-wrap:anywhere;min-width:0}
 #picked[hidden]{display:none}#picked{background:#f2f7f5;padding:10px}
 #quoteText{max-height:120px;overflow:auto}#answer{white-space:pre-wrap;overflow-wrap:anywhere}#question{min-height:78px}
+nav a.must{box-shadow:inset 3px 0 #d67828;background:#fff5e6;color:#773805}
+nav a.must.current{background:#ffe4c1;box-shadow:inset 4px 0 #ae5013}
+#page.must #context{background:#fffbf3;border-left:4px solid #d67828}
+#page.must article>:is(h1,h2,h3,h4,h5,h6):first-child{padding:4px 0 4px 14px;border-left:4px solid #d67828;background:linear-gradient(90deg,#fff1dd,transparent)}
+#quick{color:#0a5f4c;border-color:#8abbac;background:#eef8f4;font-weight:650}
+#quick:hover,#quick[aria-pressed=true]{background:#135c4a;color:white}
+#quickView{margin:26px 0;overflow-wrap:anywhere;line-height:1.7}
+#quickView h1{margin:8px 0;font-size:clamp(22px,4vw,30px);line-height:1.38}
+#quickView .why{margin:6px 0 18px;font-size:14px;color:#526961}
+#quickView .card{padding:clamp(14px,4vw,23px);background:#f4f9f6;border:1px solid #cfe4d8;border-radius:13px}
+#page.must .card{border-top:4px solid #d67828}
+#quickView .label{font-weight:650;color:#14624d;font-size:13px}
+#quickView h2{font-size:18px;line-height:1.6;margin:6px 0 16px}
+#quickView summary{font-weight:600;padding:8px 0;border-top:1px solid #cfdfd8}
+#quickView ol{padding-left:1.5em;margin:6px 0}
+#quickView li{margin:7px 0}#quickView li::marker{color:#14624d;font-weight:bold}
+#quickView .pitfall{color:#7b4418;background:#ffefdc;padding:8px 12px;margin:12px 0 0;border-radius:6px;font-size:14px}
+#quickView .sources{font-size:13px;margin:12px 0;color:#536e64}
+#quickView a{text-decoration:underline;text-underline-offset:3px}
+#toOriginal{background:#155d4e;color:white;padding:8px 14px}
+@media(max-width:540px){#pos{display:none}#quick{margin-right:auto}#page header button{padding:7px 5px;font-size:12px}#quickView{margin-top:18px}}
+@media(max-width:355px){#page header{gap:2px}#page header button{padding-inline:3px}}
 </style>
 <body>
 <div id="shade"></div>
@@ -35,7 +57,8 @@ pre{background:#183730;color:#f5fcf8;overflow:auto;border-radius:10px;padding:16
 <input id="q" type="search" aria-label="搜索" placeholder="搜索章节、正文或面经">
 <div id="filters"></div><nav></nav><footer><small id="progress"></small> <button id="save">导出笔记</button></footer></aside>
 <main><div id="page">
-<header><button id="menu">目录</button><span id="pos"></span><button id="prev">上一节</button><button id="next">下一节</button><button id="done">已读</button></header>
+<header><button id="menu">目录</button><span id="pos"></span><button id="quick" aria-pressed="false" aria-controls="quickView">极简速览</button><button id="prev">上一节</button><button id="next">下一节</button><button id="done">已读</button></header>
+<section id="quickView" hidden aria-label="极简速览"></section>
 <div id="context"></div><article></article>
 <div id="notes"><div class="bar"><b>我的笔记</b><button id="quote">摘录选中文字</button><button id="copy">复制提问</button><small id="state">保存在当前浏览器</small></div>
 <div id="marks"></div>
@@ -49,7 +72,9 @@ pre{background:#183730;color:#f5fcf8;overflow:auto;border-radius:10px;padding:16
 const $=s=>document.querySelector(s),book=JSON.parse($('#data').textContent),all=book.entries;
 const esc=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const link=(u,t)=>'<a href="'+esc(u)+'" target="_blank" rel="noreferrer noopener">'+esc(t)+' ↗</a>';
-let e,rank=-1,shown=[];
+let e,rank=-1,shown=[],quickMode=false;
+const modeKey='riayn:quick:'+book.role;
+try{quickMode=localStorage.getItem(modeKey)==='1'}catch{}
 const key=x=>'riayn:'+book.role+':'+x.sha256;
 let memory={};
 function get(x){try{return memory[key(x)]??JSON.parse(localStorage.getItem(key(x)))??{}}catch{return memory[key(x)]||{}}}
@@ -63,19 +88,51 @@ function dl(name,text){
 const tag=p=>'<span class="p p'+p+'">P'+p+'</span>';
 function nav(){
  const q=$('#q').value.trim().toLowerCase();
- shown=all.filter(x=>(rank<0||x.priority===rank)&&[x.topic,x.title,x.text,x.src.repo,x.reason,...x.posts.map(p=>p.topic+' '+p.title)].join(' ').toLowerCase().includes(q));
+ shown=all.filter(x=>(rank<0||x.priority===rank)&&[x.topic,x.title,x.text,x.src.repo,x.reason,x.quick?.question,x.quick?.pitfall,...(x.quick?.points||[]),...x.posts.map(p=>p.topic+' '+p.title)].join(' ').toLowerCase().includes(q));
  $('#filters').innerHTML=['全部','P0 必看','P1 重点','P2 选读'].map((t,i)=>'<button data-i="'+(i-1)+'" class="'+(i-1===rank?'on':'')+'">'+t+'</button>').join('');
  let group='';
  $('nav').innerHTML=shown.map(x=>{
  const heading=group===x.topic?'':'<h3>'+esc(x.topic)+'</h3>';group=x.topic;
- return heading+'<a href="#'+x.id+'" class="'+(e===x?'current':'')+'">'+tag(x.priority)+'<span>'+(get(x).done?'✓ ':'')+esc(x.title)+'</span></a>'
+ return heading+'<a href="#'+x.id+'" class="'+(x.priority===0?'must ':'')+(e===x?'current':'')+'">'+tag(x.priority)+'<span>'+(get(x).done?'✓ ':'')+esc(x.title)+'</span></a>'
  }).join('')||'没有匹配项';
  $('#progress').textContent='已读 '+all.filter(x=>get(x).done).length+' / '+all.length+' · 当前 '+shown.length+' 节';
  $('#done').classList.toggle('on',!!get(e).done);$('#done').textContent=get(e).done?'已读 ✓':'标为已读';
  $('#prev').disabled=shown.indexOf(e)<=0;$('#next').disabled=!shown.length||shown.indexOf(e)===shown.length-1;
 }
+function drawQuick(){
+ const q=e.quick,post=e.posts[q?.postIndex];
+ // Older plans have no question card. Offer an explicitly labelled reading
+ // prompt and a short excerpt rather than inventing an interview source.
+ const question=q?.question||'结合岗位要求，你会如何解释「'+e.title+'」？';
+ const excerpt=$('article p')?.textContent.trim()||'';
+ const points=q?.points||[excerpt?excerpt.slice(0,150)+(excerpt.length>150?'…':''):e.reason];
+ const label=post?'据面经考点改编':q?'章节练习 · 自拟':'原文导读';
+ const sources=post?[post]:e.posts;
+ $('#quickView').innerHTML=tag(e.priority)+'　'+esc(e.topic)+'<h1>'+esc(e.title)+'</h1>'+
+  '<p class="why">'+esc(e.reason)+'</p><div class="card"><div class="label">'+label+'</div><h2>'+esc(question)+'</h2>'+
+  '<details><summary>'+(q?'展开答题要点':excerpt?'查看原文片段':'查看选章依据')+'</summary><ol>'+
+  points.map(s=>'<li>'+esc(s)+'</li>').join('')+'</ol>'+
+  (q?.pitfall?'<p class="pitfall"><b>易错点</b>　'+esc(q.pitfall)+'</p>':'')+'</details></div>'+
+  '<div class="sources">'+(sources.length?(post?'改编依据':'相关面经')+'　'+sources.map(s=>link(s.url,s.title)).join(' · '):'本节暂无可核实面经')+'</div>'+
+  '<div class="bar"><button id="toOriginal">阅读本节原文</button>　<small>'+link(e.url,e.src.repo)+' · '+esc(e.src.credit)+' · '+link(e.src.licenseUrl,e.src.license)+'</small></div>';
+ $('#toOriginal').onclick=()=>{changeMode(false);$('#quick').focus({preventScroll:true})};
+}
+function syncMode(){
+ $('#quick').setAttribute('aria-pressed',String(quickMode));
+ $('#quick').textContent=quickMode?'返回原文':'极简速览';
+ $('#context').hidden=$('article').hidden=$('#quote').hidden=quickMode;
+ $('#quickView').hidden=!quickMode;
+}
+function changeMode(on){
+ if(rawView)$('#raw').click();
+ quickMode=on;
+ try{localStorage.setItem(modeKey,on?'1':'0')}catch{}
+ syncMode();scrollTo(0,0);
+}
+$('#quick').onclick=()=>changeMode(!quickMode);
 function show(x){
  document.body.classList.remove('open');e=x;
+ $('#page').classList.toggle('must',e.priority===0);
  $('#pos').textContent=(all.indexOf(e)+1)+' / '+all.length;
  const c=e.src;
  $('#context').innerHTML=tag(e.priority)+'　'+esc(e.topic)+' · '+esc(e.reason)+'<p>'+link(e.url,c.repo)+'　'+esc(c.credit)+' · '+link(c.licenseUrl,c.license)+'</p>'+
@@ -83,6 +140,7 @@ function show(x){
  (e.posts.length?'<details open><summary>面经线索 · '+e.posts.length+'</summary>'+e.posts.map(p=>'<p>'+link(p.url,p.title)+'　'+esc(p.topic)+'</p>').join('')+'</details>':'')+
  (book.gaps.length?'<details><summary>资料缺口</summary>'+book.gaps.map(g=>'<p>'+esc(g)+'</p>').join('')+'</details>':'');
  $('article').innerHTML=e.html;
+ drawQuick();syncMode();
  $('#download').onclick=()=>dl(e.id+'.md',e.text);
  let raw=false;
  $('#raw').onclick=()=>{raw=!raw;rawView=raw;selectQuote(null);$('#raw').textContent=raw?'返回排版':'查看原文件';$('article').innerHTML=raw?'<pre>'+esc(e.text)+'</pre>':e.html};
@@ -108,6 +166,7 @@ function drawMarks(){
   const row=document.createElement('div'),jump=document.createElement('button'),remove=document.createElement('button');
   jump.textContent=m.text;jump.title='定位原文';remove.textContent='移除';
   jump.onclick=()=>{
+   if(quickMode)changeMode(false);
    if(rawView)$('#raw').click();
    const root=$('article');
    if(root.textContent.slice(m.start,m.end)!==m.text){$('#state').textContent='原文位置已变化，摘录已保留';return}
