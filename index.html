@@ -26,6 +26,11 @@ input,textarea{border:1px solid #cbd8d0;padding:9px;border-radius:8px;width:100%
 #filters,header,.bar{display:flex;align-items:center;gap:6px;flex-wrap:wrap}#filters{margin:10px 0}#filters button{padding:5px;flex:1;font-size:12px;white-space:nowrap}
 nav{overflow:auto;flex:1}nav a{display:flex;padding:9px 8px;align-items:baseline;gap:8px;border-radius:8px;font-size:14px;overflow-wrap:anywhere}
 nav a.current{background:#dbede4;font-weight:650}nav h3{margin:18px 4px 6px;font-size:14px}aside footer{padding-top:12px}
+nav h3 .topic{display:flex;align-items:center;gap:8px;width:100%;min-height:36px;padding:5px 8px 5px 4px;border:0;background:transparent;color:inherit;font:inherit;text-align:left;overflow-wrap:anywhere}
+nav h3 .topic:hover,nav h3 .topic:focus-visible{background:#e1eee6;color:#155d4e}
+nav .topic::after{content:"";width:7px;height:7px;flex:none;border-right:2px solid;border-bottom:2px solid;transform:rotate(45deg);margin-left:auto;margin-bottom:3px}
+nav .topic[aria-expanded=false]::after{transform:rotate(-45deg);margin-bottom:0}
+nav .topic[aria-expanded=false].active{background:#dbede4;color:#155d4e}
 .p{background:#e8ebef;font:600 12px/1.5 system-ui;padding:2px 6px;border-radius:5px;color:#435664;white-space:nowrap}
 .p0{background:#ffe4cc;color:#9f4009}.p1{background:#d4ece7;color:#156253}
 main{margin-left:310px}#page{max-width:880px;padding:0 40px 60px;margin:auto}
@@ -222,15 +227,31 @@ function dl(name,text){
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)
 }
 const tag=p=>'<span class="p p'+p+'">P'+p+'</span>';
+// Expand filtered matches without changing the ordinary outline's folds.
+const folded=new Set(),filteredFolds=new Set();
 function nav(){
  const q=$('#q').value.trim().toLowerCase();
  shown=all.filter(x=>(rank<0||x.priority===rank)&&[x.topic,x.title,x.text,x.src.repo,x.reason,x.quick?.question,x.quick?.pitfall,...(x.quick?.points||[]),...x.posts.map(p=>p.topic+' '+p.title)].join(' ').toLowerCase().includes(q));
  $('#filters').innerHTML=['全部','P0 必看','P1 重点','P2 选读'].map((t,i)=>'<button data-i="'+(i-1)+'" class="'+(i-1===rank?'on':'')+'">'+t+'</button>').join('');
- let group='';
- $('nav').innerHTML=shown.map(x=>{
- const heading=group===x.topic?'':'<h3>'+esc(x.topic)+'</h3>';group=x.topic;
- return heading+'<a href="#'+x.id+'" class="'+(x.priority===0?'must ':'')+(e===x?'current':'')+'">'+tag(x.priority)+'<span>'+(get(x).done?'✓ ':'')+esc(x.title)+'</span></a>'
+ const groups=[],folds=q||rank>=0?filteredFolds:folded;
+ for(const x of shown){
+  if(groups.at(-1)?.[0].topic!==x.topic)groups.push([]);
+  groups.at(-1).push(x);
+ }
+ $('nav').innerHTML=groups.map(items=>{
+  const id='topic-'+items[0].id,closed=folds.has(id);
+  const heading='<h3><button type="button" class="topic'+(items.includes(e)?' active':'')+'" aria-expanded="'+!closed+'" aria-controls="'+id+'">'+esc(items[0].topic)+'</button></h3>';
+  const links=items.map(x=>'<a href="#'+x.id+'" class="'+(x.priority===0?'must ':'')+(e===x?'current':'')+'">'+tag(x.priority)+'<span>'+(get(x).done?'✓ ':'')+esc(x.title)+'</span></a>').join('');
+  return heading+'<div id="'+id+'"'+(closed?' hidden':'')+'>'+links+'</div>';
  }).join('')||'没有匹配项';
+ for(const button of document.querySelectorAll('nav .topic')){
+  button.onclick=()=>{
+   const id=button.getAttribute('aria-controls'),list=document.getElementById(id);
+   list.hidden=!list.hidden;
+   button.setAttribute('aria-expanded',String(!list.hidden));
+   if(list.hidden)folds.add(id);else folds.delete(id);
+  };
+ }
  $('#progress').textContent='已读 '+all.filter(x=>get(x).done).length+' / '+all.length+' · 当前 '+shown.length+' 节';
  $('#done').classList.toggle('on',!!get(e).done);$('#done').textContent=get(e).done?'已读 ✓':'标为已读';
  $('#prev').disabled=shown.indexOf(e)<=0;$('#next').disabled=!shown.length||shown.indexOf(e)===shown.length-1;
@@ -286,8 +307,8 @@ $('#role').textContent=document.title=book.role;
 $('#menu').onclick=()=>document.body.classList.add('open');
 $('#shade').onclick=()=>document.body.classList.remove('open');
 $('nav').onclick=ev=>{if(ev.target.closest('a'))document.body.classList.remove('open')};
-$('#filters').onclick=ev=>{if(ev.target.dataset.i!=null){rank=+ev.target.dataset.i;nav();if(shown.length&&!shown.includes(e))location.hash=shown[0].id}};
-$('#q').oninput=nav;
+$('#filters').onclick=ev=>{if(ev.target.dataset.i!=null){rank=+ev.target.dataset.i;filteredFolds.clear();nav();if(shown.length&&!shown.includes(e))location.hash=shown[0].id}};
+$('#q').oninput=()=>{filteredFolds.clear();nav()};
 $('#prev').onclick=()=>location.hash=shown[shown.indexOf(e)-1].id;
 $('#next').onclick=()=>location.hash=shown[shown.indexOf(e)+1].id;
 $('#done').onclick=()=>{set({done:!get(e).done});nav()};
